@@ -1,0 +1,9 @@
+{
+  "appId": "com.threebot.rafeqi",
+  "appName": "رفيقي",
+  "webDir": "dist",
+  "backgroundColor": "#7a1f2b",
+  "server": {
+    "androidScheme": "https"
+  }
+}
