@@ -11,8 +11,8 @@ describe('fileTombstones', () => {
     expect(pruneTombstones('x')).toEqual([])
   })
   it('يُبقي الحديث ويحذف الأقدم من المهلة', () => {
-    const now = TOMBSTONE_MAX_AGE_MS + 1000
-    const list = [{ id: 'old', at: 0 }, { id: 'new', at: now - 10 }]
+    const now = Date.now()
+    const list = [{ id: 'old', at: now - TOMBSTONE_MAX_AGE_MS - 1000 }, { id: 'new', at: now - 10 }]
     expect([...tombstoneIds(list)]).toEqual(['new'])
   })
 })
