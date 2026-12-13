@@ -62,6 +62,7 @@ export default function EncryptedBackup({ onToast }) {
       const a = document.createElement('a'); a.href = url; a.download = backupFileName(); a.click()
       setTimeout(() => URL.revokeObjectURL(url), 4000)
       setBusy(false); setExpOpen(false); setPw(''); setPw2(''); setShow(false)
+      try { localStorage.setItem('yawmi:core:lastBackupAt', JSON.stringify(Date.now())) } catch { /* ignore */ }
       onToast('تم تنزيل النسخة الاحتياطية المشفّرة ✓ — احتفظ بكلمة المرور؛ لا يمكن استرجاعها')
     } catch (e) { setErr(errText(e)); setBusy(false) }
   }

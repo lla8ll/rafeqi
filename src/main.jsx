@@ -10,7 +10,13 @@ seedDemoData()
 navigator.storage?.persist?.().catch(() => {})
 // علامة إصدار مخطط البيانات — أساس أي ترحيل مستقبلي
 try { if (!localStorage.getItem('yawmi:core:schemaVersion')) localStorage.setItem('yawmi:core:schemaVersion', '1') } catch { /* ignore */ }
-registerSW({ immediate: true })
+const updateSW = registerSW({
+  immediate: true,
+  onNeedRefresh() {
+    // لا تحديث مفاجئ أثناء الإدخال: نعرض شريطًا والمستخدم يختار وقت التحديث
+    window.dispatchEvent(new CustomEvent('yawmi:update-available', { detail: () => updateSW(true) }))
+  },
+})
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
