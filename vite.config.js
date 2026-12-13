@@ -40,6 +40,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/privacy\.html$/, /^\/\.well-known\//],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/[abc]?\.?tile\.openstreetmap\.org\/.*/,

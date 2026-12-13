@@ -145,6 +145,7 @@ export default function SettingsPage() {
         <p className="text-ink/60">يحتاج مفتاح API: إعادة صياغة السيرة بالذكاء الاصطناعي (YOUR_API_KEY_HERE في src/modules/cv/ai.js)، البحث عن أماكن (Google Places)، فك روابط Google المختصرة، إشعارات Push بخادم، تحويل العملات، الطقس الدقيق للشنطة.</p>
       </Card>
       <p className="text-center text-xs text-ink/40 pb-4">رفيقي v{typeof __APP_VERSION__ === 'undefined' ? '' : __APP_VERSION__}</p>
+      <p className="text-center text-xs pb-4"><a href="/privacy.html" className="text-maroon-700 font-bold underline">سياسة الخصوصية</a></p>
       <Toast message={toast} onDone={() => setToast('')} />
     </Page>
   )
