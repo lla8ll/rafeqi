@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { UserRound, Mail, KeyRound, LogIn, UserPlus, Wand2, LogOut, RefreshCw, Cloud, CloudOff, ShieldCheck, Check, AlertTriangle } from 'lucide-react'
+import { UserRound, Mail, KeyRound, LogIn, UserPlus, Wand2, LogOut, RefreshCw, Cloud, CloudOff, ShieldCheck, Check, AlertTriangle, Trash2 } from 'lucide-react'
 import { Page, Card, Button, Field, Input, Tabs, Toast, Sheet, cx } from '../../components/ui.jsx'
 import { useAuth } from '../../core/auth.jsx'
 import { supabase } from '../../core/supabase.js'
@@ -148,6 +148,10 @@ function AccountArea() {
   const [savedName, setSavedName] = useState('')
   const [toast, setToast] = useState('')
   const [outOpen, setOutOpen] = useState(false)
+  const [delOpen, setDelOpen] = useState(false)
+  const [delConfirm, setDelConfirm] = useState('')
+  const [delPassword, setDelPassword] = useState('')
+  const [delBusy, setDelBusy] = useState(false)
   const status = useSyncStatus()
   const nav = useNavigate()
   const [localProfile, setLocalProfile] = useStore('core', 'profile', { name: '' })
@@ -167,6 +171,41 @@ function AccountArea() {
     const { error } = await supabase.from('profiles').upsert({ id: user.id, display_name: name.trim() })
     if (error) setToast(arError(error)); else { setSavedName(name.trim()); setLocalProfile({ ...localProfile, name: name.trim() }); setToast('تم حفظ الاسم ✓') }
   }
+
+  const deleteAccount = async () => {
+    setDelBusy(true)
+    try {
+      // تأكيد الهوية بكلمة المرور قبل أي حذف
+      const { error: authErr } = await supabase.auth.signInWithPassword({ email: user.email, password: delPassword })
+      if (authErr) throw new Error('كلمة المرور غير صحيحة')
+      // ١) ملفات Storage
+      const bucket = supabase.storage.from('files')
+      for (let offset = 0; ; offset += 1000) {
+        const { data, error } = await bucket.list(user.id, { limit: 1000, offset })
+        if (error) throw error
+        if (data.length) {
+          const { error: rmErr } = await bucket.remove(data.map((f) => `${user.id}/${f.name}`))
+          if (rmErr) throw rmErr
+        }
+        if (data.length < 1000) break
+      }
+      // ٢) الصفوف (RLS: صفوف المستخدم فقط)
+      const { error: recErr } = await supabase.from('records').delete().eq('user_id', user.id)
+      if (recErr) throw recErr
+      const { error: profErr } = await supabase.from('profiles').delete().eq('id', user.id)
+      if (profErr) throw profErr
+      // ٣) مستخدم Auth نفسه عبر دالة الخادم
+      const { error: rpcErr } = await supabase.rpc('delete_my_account')
+      if (rpcErr) throw new Error('حُذفت بياناتك، لكن حذف الحساب نفسه يحتاج تفعيل دالة delete_my_account في Supabase')
+      await signOut({ keep: false })
+      nav('/', { replace: true })
+    } catch (e) {
+      setToast(e.message || arError(e))
+    } finally {
+      setDelBusy(false)
+    }
+  }
+
   const initial = (savedName || user.email || '?').trim().charAt(0).toUpperCase()
 
   return (
@@ -200,10 +239,25 @@ function AccountArea() {
       <h2 className="font-extrabold mb-2 flex items-center gap-1.5"><Cloud size={18} />المزامنة</h2>
       <Card className="p-4 mb-4 text-sm text-ink/70 leading-relaxed space-y-1.5">
         <p>بياناتك محفوظة على جهازك أولًا وتشتغل بدون إنترنت، وتنرفع لحسابك تلقائيًا لما يكون فيه اتصال.</p>
-        <p>لو عدّلت نفس الشي من جهازين، يُعتمد <b>آخر تعديل</b>.</p>
+        <p>لو عدّلت من جهازين تُدمج التعديلات عنصرًا بعنصر، وعلى العنصر نفسه يُعتمد <b>الأحدث</b>.</p>
         <p>الصور والتسجيلات الصوتية تنرفع لمساحة خاصة فيك ما يشوفها غيرك.</p>
       </Card>
 
+
+      <h2 className="font-extrabold mb-2 flex items-center gap-1.5 text-red-700"><Trash2 size={18} />حذف الحساب</h2>
+      <Card className="p-4 mb-4 border-red-100">
+        <p className="text-sm text-ink/70 mb-3">يحذف حسابك وكل بياناتك وملفاتك من السحابة نهائيًا. صدّر نسخة احتياطية من الإعدادات أولًا إن أردت الاحتفاظ بها.</p>
+        <Button variant="danger" className="w-full" onClick={() => setDelOpen(true)}><Trash2 size={17} />حذف حسابي نهائيًا</Button>
+      </Card>
+
+      <Sheet open={delOpen} onClose={() => setDelOpen(false)} title="تأكيد حذف الحساب">
+        <p className="text-sm text-ink/70 mb-4">هذا الإجراء لا يمكن التراجع عنه. اكتب <b>حذف</b> وأدخل كلمة مرورك للتأكيد.</p>
+        <Field label="اكتب: حذف"><Input value={delConfirm} onChange={(e) => setDelConfirm(e.target.value)} /></Field>
+        <Field label="كلمة المرور"><Input type="password" dir="ltr" value={delPassword} onChange={(e) => setDelPassword(e.target.value)} /></Field>
+        <Button variant="danger" className="w-full" disabled={delBusy || delConfirm.trim() !== 'حذف' || !delPassword} onClick={deleteAccount}>
+          {delBusy ? 'جارٍ الحذف…' : 'حذف الحساب وكل البيانات'}
+        </Button>
+      </Sheet>
       <Button variant="danger" className="w-full mb-6" onClick={() => setOutOpen(true)}><LogOut size={17} />تسجيل الخروج</Button>
 
       <Sheet open={outOpen} onClose={() => setOutOpen(false)} title="تسجيل الخروج">
