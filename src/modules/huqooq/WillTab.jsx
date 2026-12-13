@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Lock, LockOpen, ScrollText, Users, Landmark, HandHeart, ListOrdered, Printer, ShieldAlert, Plus, KeyRound } from 'lucide-react'
-import { Card, Button, Field, Input, Textarea, Select, Chip, DeleteButton, ComingSoon, cx } from '../../components/ui.jsx'
-import { BellRing, Fingerprint } from 'lucide-react'
+import { Card, Button, Field, Input, Textarea, Select, Chip, DeleteButton, cx } from '../../components/ui.jsx'
 import { fmtMoney, fmtDate } from '../../core/format.js'
 import { uid } from '../../core/storage.js'
 import { ACCENT, useWill, useLock, hashPin, verifyPin, isOpen, remainingOf, toSAR } from './store.js'
@@ -132,10 +131,6 @@ export default function WillTab({ entries, rates }) {
                 <Input placeholder="جواله" dir="ltr" value={will.backup.phone} onChange={(e) => setWill({ backup: { ...will.backup, phone: e.target.value } })} />
               </div>
               <Field label="وصايا ونصائح للوصي"><Textarea value={will.advice} onChange={(e) => setWill({ advice: e.target.value })} /></Field>
-              <div className="space-y-2 mt-1">
-                <ComingSoon compact icon={BellRing} title="فتح الوصية للوصي عند طلبه — مع تنبيهات لك ومهلة رفض" />
-                <ComingSoon compact icon={Fingerprint} title="رمز سري خاص بالوصي" />
-              </div>
               <p className="text-[11px] text-ink/50 mt-1">حاليًا: اطبع نسخة وسلّمها للوصي.</p>
             </Section>
             <Section icon={Landmark} title="أملاكي" hint="ما تملكه وأين أوراقه.">

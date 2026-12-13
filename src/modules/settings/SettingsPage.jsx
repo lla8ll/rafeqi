@@ -3,8 +3,7 @@ import { Settings, Download, Upload, FlaskConical, Trash2, Smartphone, KeyRound,
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../core/auth.jsx'
 import { SyncBadge } from '../account/AccountPage.jsx'
-import { Page, Card, Button, Field, Input, Toast, ComingSoonCard, cx } from '../../components/ui.jsx'
-import { Languages, BellRing } from 'lucide-react'
+import { Page, Card, Button, Field, Input, Toast, cx } from '../../components/ui.jsx'
 import EncryptedBackup from './EncryptedBackup.jsx'
 import { allModules, isEnabled, useModuleToggles, clearDemoData, seedDemoData } from '../../core/modules.js'
 import { exportBackup, importBackup, wipeAll, notifyAll, useStore, writeJSON } from '../../core/storage.js'
@@ -89,10 +88,6 @@ export default function SettingsPage() {
         </Button>
       </Card>
 
-      <ComingSoonCard className="mb-4" title="قريباً في التطبيق" items={[
-        { icon: BellRing, title: 'تنبيهات تصلك والتطبيق مقفل (Push)' },
-        { icon: Languages, title: 'الواجهة باللغة الإنجليزية' },
-      ]} />
       <h2 className="font-extrabold mb-2 flex items-center gap-1.5"><Smartphone size={18} />التثبيت على الآيفون</h2>
       <Card className="p-4 mb-4 text-sm leading-relaxed">
         {standalone ? <p className="text-emerald-700 font-bold">✓ التطبيق مثبّت ويعمل من الشاشة الرئيسية.</p> : (

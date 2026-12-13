@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { CarFront, Plus, Gauge, Wrench, Fuel, FileText, Route, Mic, Square, CalendarPlus, BatteryCharging, MapPin, AlertTriangle, Camera, Pencil } from 'lucide-react'
-import { Page, Card, Button, Tabs, Chip, Sheet, Field, Input, Textarea, Select, Empty, DeleteButton, DemoBadge, Toast, PhotoPicker, BlobImage, ComingSoon, ComingSoonCard, cx } from '../../components/ui.jsx'
-import { ScanText, Siren, Receipt, ScanLine } from 'lucide-react'
+import { Page, Card, Button, Tabs, Chip, Sheet, Field, Input, Textarea, Select, Empty, DeleteButton, DemoBadge, Toast, PhotoPicker, BlobImage, cx } from '../../components/ui.jsx'
+import { Siren } from 'lucide-react'
 import DualDateInput from '../../components/DualDateInput.jsx'
 import { useNewParam } from '../../core/hooks.js'
 import { fmtDate, fmtMoney, todayISO, daysBetween } from '../../core/format.js'
@@ -117,7 +117,6 @@ function OdoSheet({ v, open, onClose, onSave }) {
       <Field label="صورة العداد (للتوثيق)">
         <PhotoPicker photoId={photo} onPick={async (file) => { const id = `veh-${uid()}`; await saveBlob(id, await compressImage(file)); setPhoto(id) }} onClear={() => setPhoto(null)} />
       </Field>
-      <ComingSoon compact icon={ScanText} title="قراءة رقم العداد من الصورة تلقائيًا" />
     </Sheet>
   )
 }
@@ -136,7 +135,6 @@ function ServiceSheet({ v, task, open, onClose, onSave }) {
       </div>
       <Field label="الورشة"><Input value={f.shop} onChange={(e) => setF({ ...f, shop: e.target.value })} /></Field>
       <Field label="ملاحظة"><Input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></Field>
-      <ComingSoon compact icon={Receipt} title="تعبئة الصيانة من صورة فاتورة الورشة" />
     </Sheet>
   )
 }
@@ -233,10 +231,6 @@ function Overview({ v, vs, services, papers, go, setOdo }) {
       </div>
       {!ev && <Button variant="soft" className="w-full" onClick={() => setGuide(true)} data-testid="dash-guide-open"><Siren size={17} />دليل لمبات الطبلون وأكواد الأعطال</Button>}
       {!ev && <DashboardGuide open={guide} onClose={() => setGuide(false)} type={v.type} />}
-      <ComingSoonCard items={[
-        ...(ev ? [{ icon: Siren, title: 'رموز أعطال السكوتر ومعانيها' }] : []),
-        { icon: ScanText, title: 'قراءة العداد والفواتير من الصور بالذكاء الاصطناعي' },
-      ]} />
       <Sheet open={trip} onClose={() => setTrip(false)} title="رحلة" footer={<Button className="w-full" style={{ background: ACCENT }} disabled={!(+t.endOdo > +(t.startOdo || v.odometer || 0))} onClick={() => { const s = +t.startOdo || v.odometer || 0; trips.add({ vehicleId: v.id, date: todayISO(), purpose: t.purpose, startOdo: s, endOdo: +t.endOdo }); if (+t.endOdo > (v.odometer || 0)) vs.update(v.id, { odometer: +t.endOdo }); setTrip(false); setT({ purpose: '', startOdo: '', endOdo: '' }) }}>حفظ</Button>}>
         <Field label="الوجهة / الغرض"><Input value={t.purpose} onChange={(e) => setT({ ...t, purpose: e.target.value })} /></Field>
         <div className="grid grid-cols-2 gap-2"><Field label="عداد البداية"><Input type="number" placeholder={String(v.odometer || 0)} value={t.startOdo} onChange={(e) => setT({ ...t, startOdo: e.target.value })} /></Field><Field label="عداد النهاية"><Input type="number" value={t.endOdo} onChange={(e) => setT({ ...t, endOdo: e.target.value })} /></Field></div>
@@ -346,7 +340,6 @@ function EnergyTab({ v, vs }) {
         </div>
         <label className="flex items-center gap-2 text-sm mt-2"><input type="checkbox" checked={f.full} onChange={(e) => setF({ ...f, full: e.target.checked })} className="size-5 accent-sky-700" />تعبئة كاملة (لحساب الاستهلاك بدقة)</label>
         <Button className="w-full mt-2" style={{ background: ACCENT }} disabled={!(+f.liters > 0)} onClick={save}><Fuel size={16} />حفظ</Button>
-        <ComingSoon compact className="mt-2" icon={Receipt} title="تعبئة من صورة فاتورة المحطة" />
       </Card>
       {mine.map((x) => <div key={x.id} className="flex items-center gap-2 py-2 border-b border-sand-100 text-sm"><span className="flex-1">{(+x.liters).toFixed(1)} لتر · {fmtMoney(x.cost)} · {km(x.odo || 0)} <DemoBadge show={x.demo} /></span><span className="text-xs text-ink/50">{fmtDate(x.date, { day: 'numeric', month: 'short' })}</span><DeleteButton label="" onConfirm={() => fuel.remove(x.id)} /></div>)}
     </div>
@@ -375,7 +368,6 @@ function PapersTab({ v, papers }) {
         <Button style={{ background: ACCENT }} onClick={() => setOpen(true)}><Plus size={16} />ورقة</Button>
         <Button variant="soft" disabled={!mine.length} onClick={ics}><CalendarPlus size={16} />للتقويم</Button>
       </div>
-      <ComingSoon compact className="mt-3" icon={ScanLine} title={v.type === 'scooter' ? 'قراءة الضمان من صورة الفاتورة' : 'قراءة التواريخ من صورة الاستمارة أو أبشر'} />
       <Sheet open={open} onClose={() => setOpen(false)} title="تاريخ انتهاء" footer={<Button className="w-full" style={{ background: ACCENT }} onClick={() => { papers.add({ ...f, vehicleId: v.id }); setOpen(false) }}>حفظ</Button>}>
         <Field label="النوع"><div className="flex gap-1.5 flex-wrap">{types.map((t) => <Chip key={t.id} active={f.type === t.id} onClick={() => setF({ ...f, type: t.id })}>{t.emoji} {t.label}</Chip>)}</div></Field>
         <Field label="ينتهي في"><DualDateInput value={f.expiry} onChange={(x) => setF({ ...f, expiry: x })} calendar={f.calendar} onCalendarChange={(c) => setF({ ...f, calendar: c })} /></Field>
