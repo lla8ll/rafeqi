@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { mergeStoredValues } from './backup.js'
 import { quarantineRaw } from './quarantine.js'
+import { addTombstone } from './fileTombstones.js'
 import { get as idbGet, set as idbSet, del as idbDel, keys as idbKeys, createStore } from 'idb-keyval'
 
 const PREFIX = 'yawmi:'
@@ -127,7 +128,11 @@ const blobStore = createStore('yawmi-files', 'files')
 
 export const saveBlob = (id, blob) => idbSet(id, blob, blobStore)
 export const loadBlob = (id) => idbGet(id, blobStore)
-export const deleteBlob = (id) => idbDel(id, blobStore)
+export async function deleteBlob(id, { tombstone = true } = {}) {
+  await idbDel(id, blobStore)
+  // شاهد حذف يتزامن مع الحساب حتى لا يعود الملف من جهاز آخر
+  if (tombstone) writeJSON('core', 'deletedFiles', addTombstone(readJSON('core', 'deletedFiles', []), id))
+}
 export const listBlobKeys = () => idbKeys(blobStore)
 
 /** يحمّل ملفًا من IndexedDB ويعيد رابط object URL له (أو null) */
