@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { mergeStoredValues } from './backup.js'
 import { quarantineRaw } from './quarantine.js'
 import { addTombstone } from './fileTombstones.js'
+import { recordDeletedItems } from './mergeLists.js'
 import { get as idbGet, set as idbSet, del as idbDel, keys as idbKeys, createStore } from 'idb-keyval'
 
 const PREFIX = 'yawmi:'
@@ -38,6 +39,17 @@ export function readJSON(ns, key, fallback) {
 }
 
 export function writeJSON(ns, key, value) {
+  // شواهد حذف عناصر القوائم حتى لا تعود من جهاز آخر عند الدمج
+  if (Array.isArray(value) && !(ns === 'core' && key === 'deletedItems')) {
+    try {
+      const old = JSON.parse(localStorage.getItem(storageKey(ns, key)) || 'null')
+      if (Array.isArray(old)) {
+        const map = recordDeletedItems(readJSON('core', 'deletedItems', {}), storageKey(ns, key), old, value)
+        localStorage.setItem(storageKey('core', 'deletedItems'), JSON.stringify(map))
+        touchKeys([storageKey('core', 'deletedItems')])
+      }
+    } catch { /* لا نعطّل الحفظ الأصلي */ }
+  }
   try {
     localStorage.setItem(storageKey(ns, key), JSON.stringify(value))
   } catch {
@@ -110,11 +122,11 @@ export function useStore(ns, key, initial) {
 export function useCollection(ns, key, initial = []) {
   const [items, setItems] = useStore(ns, key, initial)
   const add = useCallback((item) => {
-    const it = { id: uid(), createdAt: new Date().toISOString(), ...item }
+    const now = new Date().toISOString(); const it = { id: uid(), createdAt: now, updatedAt: now, ...item }
     setItems((l) => [it, ...l])
     return it
   }, [setItems])
-  const update = useCallback((id, patch) => setItems((l) => l.map((x) => (x.id === id ? { ...x, ...(typeof patch === 'function' ? patch(x) : patch) } : x))), [setItems])
+  const update = useCallback((id, patch) => setItems((l) => l.map((x) => (x.id === id ? { ...x, ...(typeof patch === 'function' ? patch(x) : patch), updatedAt: new Date().toISOString() } : x))), [setItems])
   const remove = useCallback((id) => setItems((l) => l.filter((x) => x.id !== id)), [setItems])
   return { items, setItems, add, update, remove }
 }
