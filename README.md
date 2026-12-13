@@ -6,7 +6,7 @@
 
 **منظّم حياة شخصي عربي (RTL) يعمل كتطبيق ويب PWA على الجوال، يجمع أفكار عدة تطبيقات في تطبيق واحد — بياناتك على جهازك، ومع حساب اختياري تتزامن بين أجهزتك.**
 
-🌐 **جرّبه الآن:** [yawmi-3bot-ai.vercel.app](https://yawmi-3bot-ai.vercel.app) (وأيضًا [yawmi-iota.vercel.app](https://yawmi-iota.vercel.app)) — الإصدار v1.4.0
+🌐 **جرّبه الآن:** [yawmi-3bot-ai.vercel.app](https://yawmi-3bot-ai.vercel.app) (وأيضًا [yawmi-iota.vercel.app](https://yawmi-iota.vercel.app)) — الإصدار v1.5.0
 
 </div>
 
