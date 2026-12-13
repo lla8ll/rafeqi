@@ -1,6 +1,8 @@
+import { lazy } from 'react'
 import { MoonStar, Sparkles, HandCoins } from 'lucide-react'
 import { defineModule } from '../../core/defineModule.js'
-import SakinaPage, { SakinaWidget } from './SakinaPage.jsx'
+const SakinaPage = lazy(() => import('./SakinaPage.jsx'))
+const SakinaWidget = lazy(() => import('./SakinaPage.jsx').then((m) => ({ default: m.SakinaWidget })))
 import { addDays } from './fasting.js'
 import { todayISO } from '../../core/format.js'
 

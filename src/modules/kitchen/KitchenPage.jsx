@@ -7,18 +7,8 @@ import { useNewParam } from '../../core/hooks.js'
 import { fmtShortDate, daysBetween, todayISO } from '../../core/format.js'
 import { formatCount } from '../../core/plural.js'
 
-export const SECTIONS = [
-  { id: 'produce', label: 'خضار وفواكه', emoji: '🥬', words: ['طماطم', 'خيار', 'بصل', 'ثوم', 'بطاطس', 'خس', 'موز', 'تفاح', 'ليمون', 'برتقال', 'فلفل', 'جزر', 'بقدونس', 'كزبرة', 'نعناع', 'عنب', 'فراولة', 'باذنجان', 'كوسا'] },
-  { id: 'meat', label: 'لحوم ودواجن', emoji: '🥩', words: ['لحم', 'دجاج', 'سمك', 'روبيان', 'مفروم', 'كبدة', 'ستيك'] },
-  { id: 'dairy', label: 'ألبان وبيض', emoji: '🥛', words: ['حليب', 'لبن', 'جبن', 'جبنة', 'زبادي', 'بيض', 'زبدة', 'قشطة', 'كريمة', 'لبنة'] },
-  { id: 'bakery', label: 'مخبوزات', emoji: '🥖', words: ['خبز', 'صامولي', 'تميس', 'توست', 'كرواسون', 'بر'] },
-  { id: 'pantry', label: 'معلبات وبقالة', emoji: '🥫', words: ['رز', 'أرز', 'سكر', 'ملح', 'زيت', 'مكرونة', 'معكرونة', 'طحين', 'دقيق', 'شاي', 'قهوة', 'هيل', 'بهارات', 'عدس', 'معجون', 'تمر', 'عسل', 'صلصة'] },
-  { id: 'frozen', label: 'مجمّدات', emoji: '🧊', words: ['مجمد', 'آيسكريم', 'بازلاء'] },
-  { id: 'drinks', label: 'مشروبات', emoji: '🧃', words: ['ماء', 'موية', 'عصير', 'مشروب', 'بيبسي'] },
-  { id: 'cleaning', label: 'منظفات وعناية', emoji: '🧴', words: ['صابون', 'منظف', 'مناديل', 'كلوركس', 'شامبو', 'معجون أسنان', 'فاين', 'تايد'] },
-  { id: 'other', label: 'أخرى', emoji: '🛒', words: [] },
-]
-export const guessSection = (name) => SECTIONS.find((s) => s.words.some((w) => name.includes(w)))?.id || 'other'
+import { SECTIONS, guessSection } from './sections.js'
+export { SECTIONS, guessSection }
 const DAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة']
 
 function Shopping({ list }) {

@@ -1,6 +1,9 @@
+import { lazy } from 'react'
 import { CarFront, Fuel } from 'lucide-react'
 import { defineModule } from '../../core/defineModule.js'
-import VehiclesPage, { VehicleDetail, VehiclesWidget } from './VehiclesPage.jsx'
+const VehiclesPage = lazy(() => import('./VehiclesPage.jsx'))
+const VehicleDetail = lazy(() => import('./VehiclesPage.jsx').then((m) => ({ default: m.VehicleDetail })))
+const VehiclesWidget = lazy(() => import('./VehiclesPage.jsx').then((m) => ({ default: m.VehiclesWidget })))
 import { seedVehicles } from './store.js'
 
 // «مركباتي» — سيارتي، دراجتي النارية (دباب)، دراجتي الكهربائية (سكوتر): صيانة بالكيلو والوقت، وقود/شحن، رحلات، أوراق وتجديدات

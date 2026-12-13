@@ -1,6 +1,12 @@
+import { lazy } from 'react'
 import { FileUser, Briefcase } from 'lucide-react'
 import { defineModule } from '../../core/defineModule.js'
-import { CvHub, CvWizard, CvPreview, CvTailor, CvApplications, CvWidget } from './pages.jsx'
+const CvHub = lazy(() => import('./pages.jsx').then((m) => ({ default: m.CvHub })))
+const CvWizard = lazy(() => import('./pages.jsx').then((m) => ({ default: m.CvWizard })))
+const CvPreview = lazy(() => import('./pages.jsx').then((m) => ({ default: m.CvPreview })))
+const CvTailor = lazy(() => import('./pages.jsx').then((m) => ({ default: m.CvTailor })))
+const CvApplications = lazy(() => import('./pages.jsx').then((m) => ({ default: m.CvApplications })))
+const CvWidget = lazy(() => import('./pages.jsx').then((m) => ({ default: m.CvWidget })))
 import { seedCv } from './store.js'
 
 export default defineModule({

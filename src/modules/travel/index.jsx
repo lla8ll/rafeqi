@@ -1,6 +1,10 @@
+import { lazy } from 'react'
 import { Plane } from 'lucide-react'
 import { defineModule } from '../../core/defineModule.js'
-import TravelPage, { TripPage, TravelWidget, packingTemplate, docsTemplate } from './TravelPage.jsx'
+import { packingTemplate, docsTemplate } from './templates.js'
+const TravelPage = lazy(() => import('./TravelPage.jsx'))
+const TripPage = lazy(() => import('./TravelPage.jsx').then((m) => ({ default: m.TripPage })))
+const TravelWidget = lazy(() => import('./TravelPage.jsx').then((m) => ({ default: m.TravelWidget })))
 import { addDaysISO } from '../../core/format.js'
 
 export default defineModule({

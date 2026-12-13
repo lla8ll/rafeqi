@@ -1,6 +1,8 @@
+import { lazy } from 'react'
 import { CalendarClock } from 'lucide-react'
 import { defineModule } from '../../core/defineModule.js'
-import AppointmentsPage, { AppointmentsWidget } from './AppointmentsPage.jsx'
+const AppointmentsPage = lazy(() => import('./AppointmentsPage.jsx'))
+const AppointmentsWidget = lazy(() => import('./AppointmentsPage.jsx').then((m) => ({ default: m.AppointmentsWidget })))
 import { addDaysISO } from '../../core/format.js'
 
 export default defineModule({
