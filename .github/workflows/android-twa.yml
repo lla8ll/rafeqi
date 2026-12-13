@@ -28,6 +28,9 @@ jobs:
           {"jdkPath":"$JAVA_HOME","androidSdkPath":"$SDK_PATH"}
           EOF
           ls "$SDK_PATH"
+          sudo ln -sfn /usr/local/lib/android/sdk/cmdline-tools/latest /usr/local/lib/android/sdk/tools || ln -sfn /usr/local/lib/android/sdk/cmdline-tools/latest /usr/local/lib/android/sdk/tools
+          sudo ln -sfn /usr/local/lib/android/sdk/cmdline-tools/latest/bin /usr/local/lib/android/sdk/bin || ln -sfn /usr/local/lib/android/sdk/cmdline-tools/latest/bin /usr/local/lib/android/sdk/bin
+          ls /usr/local/lib/android/sdk/tools/bin
       - name: Prepare signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -54,6 +57,7 @@ jobs:
           export BUBBLEWRAP_KEYSTORE_PASSWORD="${BUBBLEWRAP_KEYSTORE_PASSWORD:-$KEYSTORE_PASSWORD}"
           export BUBBLEWRAP_KEY_PASSWORD="${BUBBLEWRAP_KEY_PASSWORD:-$KEY_PASSWORD}"
           bubblewrap update --skipVersionUpgrade
+          bubblewrap doctor
           bubblewrap build --skipPwaValidation
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
