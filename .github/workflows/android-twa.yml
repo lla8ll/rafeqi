@@ -18,17 +18,15 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
       - name: Install Bubblewrap CLI
         run: npm install -g @bubblewrap/cli
       - name: Configure Bubblewrap JDK/Android SDK paths
         run: |
           mkdir -p ~/.bubblewrap
-          SDK_PATH="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          SDK_PATH="/usr/local/lib/android/sdk"
           cat > ~/.bubblewrap/config.json <<EOF
           {"jdkPath":"$JAVA_HOME","androidSdkPath":"$SDK_PATH"}
           EOF
-          echo "SDK path: $SDK_PATH"
           ls "$SDK_PATH"
       - name: Prepare signing key
         env:
@@ -47,7 +45,7 @@ jobs:
             echo "KEY_PASSWORD=android" >> "$GITHUB_ENV"
           fi
       - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses > /dev/null || true
+        run: yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
       - name: Build TWA package
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
