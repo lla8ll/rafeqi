@@ -29,6 +29,17 @@ export default function App() {
   const modules = useEnabledModules()
   const [quickOpen, setQuickOpen] = useState(false)
   const [storageError, setStorageError] = useState('')
+  const [updateReady, setUpdateReady] = useState(null)
+  const [online, setOnline] = useState(() => navigator.onLine !== false)
+  useEffect(() => {
+    const onUpdate = (e) => setUpdateReady(() => e.detail)
+    const onOn = () => setOnline(true)
+    const onOff = () => setOnline(false)
+    window.addEventListener('yawmi:update-available', onUpdate)
+    window.addEventListener('online', onOn)
+    window.addEventListener('offline', onOff)
+    return () => { window.removeEventListener('yawmi:update-available', onUpdate); window.removeEventListener('online', onOn); window.removeEventListener('offline', onOff) }
+  }, [])
   useEffect(() => {
     const onError = (e) => setStorageError(e.detail || 'تعذّر الحفظ على الجهاز')
     window.addEventListener('yawmi:storage-error', onError)
@@ -51,6 +62,16 @@ export default function App() {
       <BottomNav modules={modules} onPlus={() => setQuickOpen(true)} />
       <QuickAdd open={quickOpen} onClose={() => setQuickOpen(false)} modules={modules} />
       <FirstSyncSheet />
+      {!online && (
+        <div className="fixed z-[1050] top-[calc(var(--safe-top)+10px)] inset-x-0 mx-auto w-fit rounded-full bg-ink text-white text-xs font-bold px-3 py-1.5 shadow-lg" role="status">غير متصل — بياناتك محفوظة على الجهاز</div>
+      )}
+      {updateReady && (
+        <div className="fixed z-[1050] inset-x-4 bottom-[calc(var(--nav-h)+var(--safe-bottom)+14px)] mx-auto max-w-sm rounded-2xl bg-ink text-white shadow-xl px-4 py-3 flex items-center gap-3 fade-in" role="status">
+          <p className="flex-1 text-sm font-bold">يتوفر تحديث جديد ليومي</p>
+          <button type="button" className="shrink-0 rounded-xl bg-white text-ink text-sm font-extrabold px-3 py-1.5" onClick={() => updateReady()}>حدّث الآن</button>
+          <button type="button" aria-label="إغلاق" className="shrink-0 text-white/70 font-bold px-1" onClick={() => setUpdateReady(null)}>✕</button>
+        </div>
+      )}
       <Toast message={storageError} onDone={() => setStorageError('')} />
     </BrowserRouter>
     </AuthProvider>

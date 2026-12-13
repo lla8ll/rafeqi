@@ -15,6 +15,11 @@ export default function HomePage() {
   const [demoHidden, setDemoHidden] = useState(false)
   const { cloudEnabled, user } = useAuth()
   const demo = hasDemoData() && !demoHidden
+  const [backupDismissed, setBackupDismissed] = useState(() => {
+    try { return Date.now() - JSON.parse(localStorage.getItem('yawmi-backup-reminder-dismissed') || '0') < 7 * 24 * 60 * 60 * 1000 } catch { return false }
+  })
+  const lastBackup = (() => { try { return JSON.parse(localStorage.getItem('yawmi:core:lastBackupAt') || 'null') } catch { return null } })()
+  const backupDue = !backupDismissed && (!lastBackup || Date.now() - lastBackup > 30 * 24 * 60 * 60 * 1000)
   const widgets = modules.filter((m) => m.homeWidget && m.id !== 'home').sort((a, b) => (a.widgetOrder ?? a.order) - (b.widgetOrder ?? b.order))
   const full = widgets.filter((m) => m.widgetSize !== 'half')
   const half = widgets.filter((m) => m.widgetSize === 'half')
@@ -66,6 +71,13 @@ export default function HomePage() {
             </Link>
           ))}
         </div>
+        {backupDue && (
+          <Card className="p-3.5 flex items-center gap-3 border-amber-100 bg-amber-50">
+            <p className="flex-1 text-sm font-bold text-amber-900">{lastBackup ? 'مرّ أكثر من شهر على آخر نسخة احتياطية مشفّرة.' : 'لم تصدّر نسخة احتياطية مشفّرة بعد — بياناتك على هذا الجهاز.'}</p>
+            <Link to="/settings" className="shrink-0 rounded-xl bg-amber-600 text-white text-sm font-extrabold px-3 py-1.5">صدّر الآن</Link>
+            <button type="button" aria-label="تذكير لاحقًا" className="shrink-0 text-amber-800/60 font-bold px-1" onClick={() => { try { localStorage.setItem('yawmi-backup-reminder-dismissed', JSON.stringify(Date.now())) } catch { /* ignore */ } setBackupDismissed(true) }}>✕</button>
+          </Card>
+        )}
         <h2 className="font-extrabold pt-2">ملخّص يومك</h2>
         {full.map((m) => <Suspense key={m.id} fallback={<div className="h-28 rounded-3xl bg-sand-100 animate-pulse" role="status" aria-label="جارٍ التحميل" />}><m.homeWidget module={m} /></Suspense>)}
         {half.length > 0 && <div className="grid grid-cols-2 gap-3">{half.map((m) => <Suspense key={m.id} fallback={<div className="h-28 rounded-3xl bg-sand-100 animate-pulse" role="status" aria-label="جارٍ التحميل" />}><m.homeWidget module={m} /></Suspense>)}</div>}
