@@ -1,6 +1,7 @@
 // طبقة التخزين المحلي: localStorage للبيانات الصغيرة (JSON) و IndexedDB للملفات (صور، صوت)
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { mergeStoredValues } from './backup.js'
+import { quarantineRaw } from './quarantine.js'
 import { get as idbGet, set as idbSet, del as idbDel, keys as idbKeys, createStore } from 'idb-keyval'
 
 const PREFIX = 'yawmi:'
@@ -24,18 +25,32 @@ export const PREFIX_APP = PREFIX
 export const storageKey = (ns, key) => `${PREFIX}${ns}:${key}`
 
 export function readJSON(ns, key, fallback) {
+  const raw = localStorage.getItem(storageKey(ns, key))
+  if (raw == null) return fallback
   try {
-    const raw = localStorage.getItem(storageKey(ns, key))
-    return raw == null ? fallback : JSON.parse(raw)
+    return JSON.parse(raw)
   } catch {
+    // بيانات تالفة: احفظ الخام في الحجر قبل أن يستبدله أي حفظ لاحق
+    quarantineRaw(localStorage, storageKey(ns, key), raw)
     return fallback
   }
 }
 
 export function writeJSON(ns, key, value) {
-  localStorage.setItem(storageKey(ns, key), JSON.stringify(value))
+  try {
+    localStorage.setItem(storageKey(ns, key), JSON.stringify(value))
+  } catch {
+    // امتلاء التخزين غالبًا: ننبّه المستخدم بدل الفشل الصامت أو كسر الشاشة
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('yawmi:storage-error', {
+        detail: 'مساحة التخزين ممتلئة — لم يُحفظ التعديل الأخير. صدّر نسخة احتياطية من الإعدادات ثم احذف بعض الصور.',
+      }))
+    }
+    return false
+  }
   touchKeys([storageKey(ns, key)])
   emit(storageKey(ns, key))
+  return true
 }
 
 export function removeKey(ns, key) {
@@ -60,7 +75,7 @@ function snapshot(fullKey) {
   const c = cache.get(fullKey)
   if (c && c.raw === raw) return c.value
   let value
-  try { value = raw == null ? undefined : JSON.parse(raw) } catch { value = undefined }
+  try { value = raw == null ? undefined : JSON.parse(raw) } catch { quarantineRaw(localStorage, fullKey, raw); value = undefined }
   cache.set(fullKey, { raw, value })
   return value
 }
