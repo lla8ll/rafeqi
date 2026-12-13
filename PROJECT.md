@@ -1,4 +1,4 @@
-# يومي (Yawmi) — v1.5.0
+# رفيقي (Rafeqi) — v1.5.0
 
 **الفكرة:** منظّم حياة شخصي عربي (RTL) يعمل كتطبيق ويب PWA على الجوال (مُحسَّن لـ iPhone XS Max)، البيانات على الجهاز أولًا (يعمل كضيف بدون حساب)، مع حساب اختياري يزامن البيانات بين الأجهزة عبر Supabase، ومبني على نظام إضافات (وحدات) يسهل التوسّع.
 مستوحى من تطبيقات «حياتي» و«أماكني» و«كفاءتي» و«مستنداتي» (Tracks Media)، ومن v1.2 أيضًا «ذمّتي» و«زادي» و«سيارتي» — بدون نسخ الاسم أو الأيقونة أو الهوية (الأقسام الجديدة باسم «سكينة» و«حقوقي» و«مركباتي» وبأيقونات وألوان خاصة).
@@ -110,7 +110,7 @@ React 19 + Vite 8 + Tailwind 4 + vite-plugin-pwa (Workbox) + Leaflet/react-leafl
 ## النشر
 - **الإصدار الحالي:** v1.4.0 — **المنصة:** Vercel (مشروع `yawmi`، فريق 3botAI) — **التاريخ:** 2026-12-03 14:21 (توقيت الرياض) — deployment `dpl_94EGt5Qq5YMt93GCXjuSaYVg4jPE` READY (`yawmi-itkz6tu4v-3bot-ai.vercel.app`)، كود commit `c172950` (دمج PR #3). تحقّق: 200 على https://yawmi-3bot-ai.vercel.app و https://yawmi-iota.vercel.app، الإصدار في الإعدادات «يومي v1.4.0»، وميزات رمضان وأسعار الصرف ودليل اللمبات ظاهرة دون أخطاء صفحة.
 - **سابقًا:** v1.3.0 — 2026-12-03 07:05 (`dpl_2fqn4nWpsTogedRaNvfBYFWpH8xH`، `e9f20f3`)، v1.2.1 — 2026-12-01 (`dpl_EgFnNLjuQPx7b8ZTDywjAe2CthJr`)، v1.1 — 2026-12-01 (`dpl_4wxHTWBhFmt51s2H3EDkqSYa1hZv`)، v1.0 — 2026-11-30
-- **الرابط الأساسي:** https://yawmi-3bot-ai.vercel.app (وأيضًا https://yawmi-iota.vercel.app)
+- **الرابط الأساسي:** https://rafeqi.vercel.app
 - **متغيرات Vercel (production + preview):** `VITE_SUPABASE_URL`، `VITE_SUPABASE_ANON_KEY` (المفتاح العام فقط).
 - النشر كملفات ثابتة من `dist/` (ناتج `npm run build` محليًا بمتغيرات `.env.local`، يُرفع كملفات جاهزة) مع `vercel.json` (SPA rewrites + no-cache لـ sw.js). حماية Vercel Authentication مقصورة على نسخ المعاينة فقط، والإنتاج عام.
 - **المستودع:** https://github.com/lla8ll/yawmi (**عام**) — أُنشئ ورُفع 2026-11-30. لا تُرفع أي أسرار إليه (`.env*` مستثناة في `.gitignore`)؛ مفتاح Supabase العام (anon) فقط يُضبط في متغيرات Vercel.

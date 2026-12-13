@@ -110,7 +110,7 @@ export default function EncryptedBackup({ onToast }) {
           <Field label="تأكيد كلمة المرور">
             <PasswordInput value={pw2} onChange={(v) => { setPw2(v); setErr('') }} autoComplete="new-password" show={show} onToggle={() => setShow(!show)} />
           </Field>
-          <p className="text-xs text-amber-800 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2 flex gap-1.5"><TriangleAlert size={15} className="shrink-0 mt-0.5" />لا يحتفظ «يومي» بكلمة المرور ولا يستطيع استرجاعها. احفظها في مكان آمن؛ فبدونها تتعذّر استعادة النسخة.</p>
+          <p className="text-xs text-amber-800 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2 flex gap-1.5"><TriangleAlert size={15} className="shrink-0 mt-0.5" />لا يحتفظ «رفيقي» بكلمة المرور ولا يستطيع استرجاعها. احفظها في مكان آمن؛ فبدونها تتعذّر استعادة النسخة.</p>
         </div>
         <ErrorLine text={err} />
       </Sheet>

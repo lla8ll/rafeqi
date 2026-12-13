@@ -20,8 +20,8 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'يومي — نظّم حياتك',
-        short_name: 'يومي',
+        name: 'رفيقي — نظّم حياتك',
+        short_name: 'رفيقي',
         description: 'منظّم حياتك الشخصي: أماكني، أجندتي، المطبخ، المواعيد والسفر — بياناتك على جهازك.',
         lang: 'ar',
         dir: 'rtl',
