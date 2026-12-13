@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { HeartHandshake, HandCoins, Coins, Compass, EyeOff, BarChart3, Settings2, Phone, MessageCircle, Check, Plus, CalendarPlus, Navigation } from 'lucide-react'
-import { Card, Button, Chip, Sheet, Field, Input, Select, Empty, DeleteButton, Checkbox, Toast, ComingSoon, ComingSoonCard, cx } from '../../components/ui.jsx'
-import { Contact, BellRing as BellSoon, GraduationCap, Flower2, Users, Activity, MoonStar as MoonSoon } from 'lucide-react'
+import { Card, Button, Chip, Sheet, Field, Input, Select, Empty, DeleteButton, Checkbox, Toast, cx } from '../../components/ui.jsx'
+import { Contact, Activity, MoonStar as MoonSoon } from 'lucide-react'
 import DualDateInput from '../../components/DualDateInput.jsx'
 import { fmtDate, fmtMoney, todayISO, daysBetween } from '../../core/format.js'
 import { formatHijri } from '../../core/hijri.js'
@@ -220,7 +220,6 @@ function SettingsSec() {
           <Input type="number" min="0" max="12" className="w-20" value={s.maxNotif} onChange={(e) => set({ maxNotif: +e.target.value })} />
           {canNotify() && permission() !== 'granted' && <Button size="sm" variant="soft" onClick={askPermission}>اسمح</Button>}
         </div>
-        <ComingSoon compact className="mt-2" icon={BellSoon} title="تنبيهات والتطبيق مقفل (Push)" />
       </Field>
       <Field label="نومي (لا تنبيه وأنا نائم — حتى لو بعد الفجر)">
         <div className="flex gap-2 items-center text-sm">من <Input type="time" value={s.sleepFrom} onChange={(e) => set({ sleepFrom: e.target.value })} /> إلى <Input type="time" value={s.sleepTo} onChange={(e) => set({ sleepTo: e.target.value })} /></div>
@@ -248,11 +247,6 @@ export default function MoreTab() {
           <button key={x.id} onClick={() => setOpen(x.id)} className="text-start"><Card className="p-3 flex items-center gap-2 active:scale-[.98] transition"><span className="grid place-items-center size-9 rounded-xl text-white" style={{ background: ACCENT }}><x.icon size={18} /></span><span className="font-extrabold text-sm">{x.label}</span></Card></button>
         ))}
       </div>
-      <ComingSoonCard className="mt-4" items={[
-        { icon: GraduationCap, title: 'أدلة فقهية مصوّرة (صفة الصلاة والوضوء…)' },
-        { icon: Flower2, title: 'قسم خاص بالنساء' },
-        { icon: Users, title: 'تحدّي العائلة بالكود' },
-      ]} />
       <Sheet open={!!open} onClose={() => setOpen(null)} title={sec?.label}>{C && <C />}</Sheet>
     </div>
   )

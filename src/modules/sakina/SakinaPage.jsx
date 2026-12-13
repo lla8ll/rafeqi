@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { MoonStar, Sunrise, BookOpen, CalendarDays, Sparkles, Check, ChevronLeft, ChevronRight, RotateCcw, Plus, Minus, Info, CalendarPlus, Lightbulb, Clock, MapPin, BellRing } from 'lucide-react'
-import { Page, Card, Button, Tabs, Chip, Sheet, Field, Input, Empty, DeleteButton, Toast, ComingSoon, ComingSoonCard, cx } from '../../components/ui.jsx'
-import { Headphones, Mic, BookMarked, Music2 } from 'lucide-react'
+import { Page, Card, Button, Tabs, Chip, Sheet, Field, Input, Empty, DeleteButton, Toast, cx } from '../../components/ui.jsx'
+import { Mic } from 'lucide-react'
 import { fmtDate, fmtTime, todayISO } from '../../core/format.js'
 import { fmtHijri } from '../../core/format.js'
 import { downloadIcs } from '../../core/ics.js'
@@ -159,7 +159,6 @@ function AdhkarReader({ cat, onBack }) {
           <Button size="sm" style={{ background: ACCENT }} disabled={i === list.length - 1} onClick={() => setI(i + 1)}>التالي<ChevronLeft size={16} /></Button>
         </div>
       </Card>
-      {cat !== 'mine' && <ComingSoon className="mt-3" icon={Headphones} title="استمع للذكر بصوت قارئ" />}
       {cat !== 'mine' && <p className="text-[11px] text-ink/45 text-center mt-2">{ADHKAR_SOURCE}</p>}
     </div>
   )
@@ -284,7 +283,6 @@ function WirdTab() {
         )
       })}
       <Button className="w-full" style={{ background: ACCENT }} onClick={() => setOpen(true)}><Plus size={17} />ختمة جديدة</Button>
-      <ComingSoonCard className="mt-3" items={[{ icon: BookMarked, title: 'المصحف للقراءة داخل التطبيق + التدبّر' }, { icon: Music2, title: 'تلاوات القرّاء والاستماع' }]} />
       <p className="text-[11px] text-ink/50 mt-2">الحساب على مصحف المدينة (٦٠٤ صفحات). اقرأ من مصحفك حاليًا.</p>
       <Sheet open={open} onClose={() => setOpen(false)} title="ختمة جديدة" footer={<Button className="w-full" onClick={() => { khatmas.add({ ...f, start: todayISO(), page: 0, marks: [], history: {} }); setOpen(false) }}>ابدأ</Button>}>
         <Field label="الاسم"><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>

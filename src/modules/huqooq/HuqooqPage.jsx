@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Scale, Plus, ArrowDownLeft, ArrowUpRight, Search, CalendarPlus, Share2, Mic, Gift, BookUser, LayoutDashboard, ScrollText, Check, Package, Wallet, BellRing } from 'lucide-react'
-import { Page, Card, Button, Tabs, Chip, Sheet, Field, Input, Textarea, Select, Empty, DeleteButton, DemoBadge, Toast, PhotoPicker, BlobImage, ComingSoon, cx } from '../../components/ui.jsx'
-import { ScanText, Link2 } from 'lucide-react'
+import { Page, Card, Button, Tabs, Chip, Sheet, Field, Input, Textarea, Select, Empty, DeleteButton, DemoBadge, Toast, PhotoPicker, BlobImage, cx } from '../../components/ui.jsx'
 import { useNewParam } from '../../core/hooks.js'
 import { fmtDate, fmtMoney, todayISO, addDaysISO } from '../../core/format.js'
 import { downloadIcs } from '../../core/ics.js'
@@ -84,7 +83,6 @@ function EntrySheet({ open, onClose, people, onSave, onAddPerson, initial }) {
       <Field label={item ? 'صورة الغرض عند الإعارة' : 'صورة الإيصال (اختياري)'}>
         <PhotoPicker photoId={f.photoId} onPick={async (file) => { const id = `huqooq-${uid()}`; await saveBlob(id, await compressImage(file)); set({ photoId: id }) }} onClear={() => set({ photoId: null })} />
       </Field>
-      {!item && <ComingSoon compact icon={ScanText} title="تعبئة المبلغ والتاريخ تلقائيًا من صورة الإيصال" />}
     </Sheet>
   )
 }
@@ -158,7 +156,6 @@ function PersonSheet({ person, entries, onClose, onOpen }) {
         <Button style={{ background: '#16a34a' }} onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank')}><Share2 size={16} />واتساب</Button>
         <Button variant="soft" onClick={share}>مشاركة</Button>
       </div>
-      <ComingSoon compact className="mt-3" icon={Link2} title="رابط كشف يتحدّث تلقائيًا" />
     </Sheet>
   )
 }

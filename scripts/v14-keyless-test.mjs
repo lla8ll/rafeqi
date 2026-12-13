@@ -221,7 +221,7 @@ await scenario('دليل لمبات الطبلون', {}, async ({ page, go, shot
   ok((await page.getByTestId('obd-error').innerText()).includes('الصيغة غير صحيحة'), 'كود خاطئ → رسالة')
   await page.keyboard.press('Escape')
   await go('/vehicles'); await page.getByText('السكوتر (تجريبي)').click(); await page.waitForTimeout(700)
-  ok((await page.getByTestId('dash-guide-open').count()) === 0 && (await page.locator('[data-soon="رموز أعطال السكوتر ومعانيها"]').count()) === 1, 'السكوتر يبقى «قريباً» (رموز خاصة بكل شركة)')
+  ok((await page.getByTestId('dash-guide-open').count()) === 0 && (await page.locator('[data-soon]').count()) === 0, 'السكوتر بلا دليل وبلا عناصر «قريباً»')
 })
 
 const real = errors.filter((e) => !/Download the React DevTools|Service Worker registration blocked|Failed to load resource.*(open\.er-api|openstreetmap)|net::ERR_FAILED/.test(e))
