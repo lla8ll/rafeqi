@@ -6,6 +6,7 @@ import { useSyncExternalStore } from 'react'
 import { supabase, cloudEnabled } from './supabase.js'
 import { PREFIX_APP, allAppKeys, readMtimes, touchKeys, notifyAll, onLocalChange, listBlobKeys, loadBlob, saveBlob, deleteBlob } from './storage.js'
 import { allModules, clearDemoData } from './modules.js'
+import { tombstoneIds } from './fileTombstones.js'
 import { createStore, get as idbGet, set as idbSet, del as idbDel } from 'idb-keyval'
 
 const STATE_KEY = 'yawmi-sync:state'
@@ -149,7 +150,20 @@ async function syncFiles(state, userId) {
   }
   const local = new Set(await listBlobKeys())
   state.files = state.files || {}
+  // شواهد الحذف: احذف من السحابة ومن هذا الجهاز، ولا ترفع ولا تنزّل المحذوف
+  let tombstoneList = []; try { tombstoneList = JSON.parse(localStorage.getItem(`${PREFIX_APP}core:deletedFiles`) || '[]') } catch { /* تالف: يُحجر عند القراءة العادية */ }
+  const tombstones = tombstoneIds(tombstoneList)
+  const toRemoveRemote = [...tombstones].filter((id) => remote.has(id))
+  if (toRemoveRemote.length) {
+    const { error } = await bucket.remove(toRemoveRemote.map((id) => `${userId}/${id}`))
+    if (error) throw error
+    toRemoveRemote.forEach((id) => { remote.delete(id); delete state.files[id] })
+  }
+  for (const id of tombstones) {
+    if (local.has(id)) { await deleteBlob(id, { tombstone: false }); local.delete(id); delete state.files[id] }
+  }
   for (const id of local) {
+    if (tombstones.has(id)) continue
     if (remote.has(id)) { state.files[id] = true; continue }
     const blob = await loadBlob(id)
     if (!blob) continue
@@ -159,7 +173,7 @@ async function syncFiles(state, userId) {
   }
   let downloaded = 0
   for (const id of remote) {
-    if (local.has(id)) continue
+    if (local.has(id) || tombstones.has(id)) continue
     const { data, error } = await bucket.download(`${userId}/${id}`)
     if (error) continue
     await saveBlob(id, data)
@@ -248,7 +262,7 @@ export async function onSignedOut({ keep }) {
   if (!keep) {
     const snap = await restoreGuestSnapshot()
     const guestBlobs = new Set(snap?.blobs || [])
-    for (const id of Object.keys(state?.files || {})) if (!guestBlobs.has(id)) await deleteBlob(id).catch(() => {})
+    for (const id of Object.keys(state?.files || {})) if (!guestBlobs.has(id)) await deleteBlob(id, { tombstone: false }).catch(() => {})
   } else {
     await idbDel('guest-snapshot', metaStore)
   }
