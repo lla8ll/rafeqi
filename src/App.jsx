@@ -5,6 +5,7 @@ import BottomNav from './components/BottomNav.jsx'
 import QuickAdd from './components/QuickAdd.jsx'
 import FirstSyncSheet from './components/FirstSyncSheet.jsx'
 import ModuleErrorBoundary from './components/ModuleErrorBoundary.jsx'
+import { Toast } from './components/ui.jsx'
 import { AuthProvider } from './core/auth.jsx'
 import { useEffect } from 'react'
 
@@ -27,6 +28,12 @@ function ScrollTop() {
 export default function App() {
   const modules = useEnabledModules()
   const [quickOpen, setQuickOpen] = useState(false)
+  const [storageError, setStorageError] = useState('')
+  useEffect(() => {
+    const onError = (e) => setStorageError(e.detail || 'تعذّر الحفظ على الجهاز')
+    window.addEventListener('yawmi:storage-error', onError)
+    return () => window.removeEventListener('yawmi:storage-error', onError)
+  }, [])
   return (
     <AuthProvider>
     <BrowserRouter>
@@ -44,6 +51,7 @@ export default function App() {
       <BottomNav modules={modules} onPlus={() => setQuickOpen(true)} />
       <QuickAdd open={quickOpen} onClose={() => setQuickOpen(false)} modules={modules} />
       <FirstSyncSheet />
+      <Toast message={storageError} onDone={() => setStorageError('')} />
     </BrowserRouter>
     </AuthProvider>
   )

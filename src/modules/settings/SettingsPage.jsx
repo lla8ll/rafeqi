@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Settings, Download, Upload, FlaskConical, Trash2, Smartphone, KeyRound, Puzzle, UserRound, ChevronLeft } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../core/auth.jsx'
@@ -8,6 +8,7 @@ import EncryptedBackup from './EncryptedBackup.jsx'
 import { allModules, isEnabled, useModuleToggles, clearDemoData, seedDemoData } from '../../core/modules.js'
 import { exportBackup, importBackup, wipeAll, notifyAll, useStore, writeJSON } from '../../core/storage.js'
 import { recordingSupported, speechToTextSupported } from '../agenda/recorder.js'
+import { listQuarantine, clearQuarantine } from '../../core/quarantine.js'
 
 function Switch({ on, onChange, disabled, label }) {
   return (
@@ -15,6 +16,38 @@ function Switch({ on, onChange, disabled, label }) {
       className={cx('relative w-12 h-7 rounded-full transition shrink-0 disabled:opacity-40', on ? 'bg-maroon-700' : 'bg-sand-200')}>
       <span className={cx('absolute top-1 size-5 rounded-full bg-white shadow transition-all', on ? 'start-6' : 'start-1')} />
     </button>
+  )
+}
+
+
+function DataHealth({ onToast }) {
+  const [usage, setUsage] = useState(null)
+  const [persisted, setPersisted] = useState(null)
+  const [quarantined, setQuarantined] = useState(() => listQuarantine(localStorage))
+  useEffect(() => {
+    navigator.storage?.estimate?.().then((e) => setUsage(e.usage || 0)).catch(() => {})
+    navigator.storage?.persisted?.().then(setPersisted).catch(() => {})
+  }, [])
+  const downloadQuarantine = () => {
+    const data = Object.fromEntries(quarantined.map((q) => [q.storageKey, localStorage.getItem(q.storageKey)]))
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
+    const a = document.createElement('a'); a.href = url; a.download = 'yawmi-quarantine.json'; a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 2000)
+  }
+  return (
+    <Card className="p-4 mb-4 text-sm space-y-1.5">
+      <p>المساحة المستخدمة على الجهاز: <b>{usage == null ? '…' : `${(usage / 1024 / 1024).toFixed(1)} MB`}</b></p>
+      <p>التخزين الدائم: <b>{persisted == null ? '…' : persisted ? 'مفعّل ✓' : 'غير مفعّل — ثبّت التطبيق على الشاشة الرئيسية لحماية أفضل'}</b></p>
+      {quarantined.length > 0 ? (
+        <>
+          <p className="text-amber-800">وُجدت {quarantined.length} نسخة بيانات تالفة محفوظة في الحجر بدل حذفها ({quarantined.map((q) => q.key).join('، ')}). نزّلها قبل مسحها إن أردت محاولة استرجاعها.</p>
+          <div className="flex gap-2 pt-1">
+            <Button variant="soft" onClick={downloadQuarantine}><Download size={16} />تنزيل المحجور</Button>
+            <Button variant="outline" onClick={() => { clearQuarantine(localStorage); setQuarantined([]); onToast('مُسح الحجر') }}>مسح الحجر</Button>
+          </div>
+        </>
+      ) : <p className="text-ink/55">لا بيانات تالفة محجورة ✓</p>}
+    </Card>
   )
 }
 
@@ -88,6 +121,9 @@ export default function SettingsPage() {
         </Button>
       </Card>
 
+
+      <h2 className="font-extrabold mb-2">سلامة البيانات على الجهاز</h2>
+      <DataHealth onToast={setToast} />
       <h2 className="font-extrabold mb-2 flex items-center gap-1.5"><Smartphone size={18} />التثبيت على الآيفون</h2>
       <Card className="p-4 mb-4 text-sm leading-relaxed">
         {standalone ? <p className="text-emerald-700 font-bold">✓ التطبيق مثبّت ويعمل من الشاشة الرئيسية.</p> : (
