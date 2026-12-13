@@ -1,6 +1,8 @@
+import { lazy } from 'react'
 import { ShieldCheck, CreditCard } from 'lucide-react'
 import { defineModule } from '../../core/defineModule.js'
-import DocumentsPage, { DocumentsWidget } from './DocumentsPage.jsx'
+const DocumentsPage = lazy(() => import('./DocumentsPage.jsx'))
+const DocumentsWidget = lazy(() => import('./DocumentsPage.jsx').then((m) => ({ default: m.DocumentsWidget })))
 import { seedDocuments } from './store.js'
 
 export default defineModule({

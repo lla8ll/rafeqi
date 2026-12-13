@@ -1,7 +1,8 @@
+import { lazy } from 'react'
 // ✨ إضافة مثال فارغة — انسخ هذا المجلد لتبدأ قسمًا جديدًا (راجع README.ar.md)
 import { Puzzle } from 'lucide-react'
 import { defineModule } from '../../core/defineModule.js'
-import ExamplePage from './ExamplePage.jsx'
+const ExamplePage = lazy(() => import('./ExamplePage.jsx'))
 
 export default defineModule({
   id: 'example',               // معرّف فريد بالإنجليزي (يصير الرابط /example)

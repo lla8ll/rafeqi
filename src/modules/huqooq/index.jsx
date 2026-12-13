@@ -1,6 +1,8 @@
+import { lazy } from 'react'
 import { Scale, ArrowDownLeft } from 'lucide-react'
 import { defineModule } from '../../core/defineModule.js'
-import HuqooqPage, { HuqooqWidget } from './HuqooqPage.jsx'
+const HuqooqPage = lazy(() => import('./HuqooqPage.jsx'))
+const HuqooqWidget = lazy(() => import('./HuqooqPage.jsx').then((m) => ({ default: m.HuqooqWidget })))
 import { seedHuqooq } from './store.js'
 
 // «حقوقي» — دفتر الديون والأمانات والأغراض المعارة وهدايا المناسبات + الوصية (مقفلة برمز) وحاسبة مواريث إرشادية

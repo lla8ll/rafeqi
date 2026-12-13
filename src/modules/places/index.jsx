@@ -1,6 +1,11 @@
+import { lazy } from 'react'
 import { MapPin, Heart, Compass } from 'lucide-react'
 import { defineModule } from '../../core/defineModule.js'
-import { PlacesPage, WishlistPage, NearbyPage, PlaceDetailPage, PlacesWidget } from './pages.jsx'
+const PlacesPage = lazy(() => import('./pages.jsx').then((m) => ({ default: m.PlacesPage })))
+const WishlistPage = lazy(() => import('./pages.jsx').then((m) => ({ default: m.WishlistPage })))
+const NearbyPage = lazy(() => import('./pages.jsx').then((m) => ({ default: m.NearbyPage })))
+const PlaceDetailPage = lazy(() => import('./pages.jsx').then((m) => ({ default: m.PlaceDetailPage })))
+const PlacesWidget = lazy(() => import('./pages.jsx').then((m) => ({ default: m.PlacesWidget })))
 import { seedPlaces } from './store.js'
 
 export default defineModule({

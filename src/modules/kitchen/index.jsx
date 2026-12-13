@@ -1,6 +1,9 @@
+import { lazy } from 'react'
 import { ChefHat, ShoppingBasket, BookOpen } from 'lucide-react'
 import { defineModule } from '../../core/defineModule.js'
-import KitchenPage, { KitchenWidget, guessSection } from './KitchenPage.jsx'
+import { guessSection } from './sections.js'
+const KitchenPage = lazy(() => import('./KitchenPage.jsx'))
+const KitchenWidget = lazy(() => import('./KitchenPage.jsx').then((m) => ({ default: m.KitchenWidget })))
 import { addDaysISO } from '../../core/format.js'
 
 export default defineModule({

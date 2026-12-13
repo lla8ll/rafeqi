@@ -1,6 +1,8 @@
+import { lazy } from 'react'
 import { NotebookPen, Mic, ListTodo } from 'lucide-react'
 import { defineModule } from '../../core/defineModule.js'
-import AgendaPage, { AgendaWidget } from './AgendaPage.jsx'
+const AgendaPage = lazy(() => import('./AgendaPage.jsx'))
+const AgendaWidget = lazy(() => import('./AgendaPage.jsx').then((m) => ({ default: m.AgendaWidget })))
 import { todayISO, addDaysISO } from '../../core/format.js'
 
 export default defineModule({

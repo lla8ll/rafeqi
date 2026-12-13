@@ -1,6 +1,7 @@
+import { lazy } from 'react'
 import { UserRound } from 'lucide-react'
 import { defineModule } from '../../core/defineModule.js'
-import AccountPage from './AccountPage.jsx'
+const AccountPage = lazy(() => import('./AccountPage.jsx'))
 
 export default defineModule({
   id: 'account',

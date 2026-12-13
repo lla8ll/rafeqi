@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Settings, FlaskConical, X, UserRound } from 'lucide-react'
 import { useAuth } from '../../core/auth.jsx'
@@ -67,8 +67,8 @@ export default function HomePage() {
           ))}
         </div>
         <h2 className="font-extrabold pt-2">ملخّص يومك</h2>
-        {full.map((m) => <m.homeWidget key={m.id} module={m} />)}
-        {half.length > 0 && <div className="grid grid-cols-2 gap-3">{half.map((m) => <m.homeWidget key={m.id} module={m} />)}</div>}
+        {full.map((m) => <Suspense key={m.id} fallback={<div className="h-28 rounded-3xl bg-sand-100 animate-pulse" role="status" aria-label="جارٍ التحميل" />}><m.homeWidget module={m} /></Suspense>)}
+        {half.length > 0 && <div className="grid grid-cols-2 gap-3">{half.map((m) => <Suspense key={m.id} fallback={<div className="h-28 rounded-3xl bg-sand-100 animate-pulse" role="status" aria-label="جارٍ التحميل" />}><m.homeWidget module={m} /></Suspense>)}</div>}
       </main>
     </div>
   )
