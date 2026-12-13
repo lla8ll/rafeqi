@@ -1,24 +1,14 @@
-// إعادة الصياغة بالذكاء الاصطناعي — اختيارية وتحتاج مفتاح API.
-// ⚠️ أي مفتاح يوضع هنا يظهر داخل كود الموقع للجميع. للاستخدام الحقيقي ضعه خلف دالة خادم (مثل Vercel Function).
-export const AI_API_KEY = 'YOUR_API_KEY_HERE'
-export const AI_ENDPOINT = 'https://api.openai.com/v1/chat/completions' // أي خدمة متوافقة مع OpenAI
-export const AI_MODEL = 'gpt-4o-mini'
-
-export const aiEnabled = () => AI_API_KEY && AI_API_KEY !== 'YOUR_API_KEY_HERE'
+// إعادة الصياغة بالذكاء الاصطناعي عبر دالة خادم (/api/rewrite-about).
+// لا مفتاح API في كود العميل؛ التفعيل من متغير AI_API_KEY على Vercel.
+export const aiEnabled = () => true
 
 export async function rewriteAbout(about, jobAd, lang = 'ar') {
-  if (!aiEnabled()) throw new Error('ميزة الذكاء الاصطناعي تحتاج مفتاح API في src/modules/cv/ai.js')
-  const res = await fetch(AI_ENDPOINT, {
+  const res = await fetch('/api/rewrite-about', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${AI_API_KEY}` },
-    body: JSON.stringify({
-      model: AI_MODEL,
-      messages: [
-        { role: 'system', content: `Rewrite the CV summary to fit the job ad. Reply in ${lang === 'ar' ? 'Arabic' : 'English'}, max 4 sentences, no invented facts.` },
-        { role: 'user', content: `Summary:\n${about}\n\nJob ad:\n${jobAd}` },
-      ],
-    }),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ about, jobAd, lang }),
   })
-  if (!res.ok) throw new Error(`AI error ${res.status}`)
-  return (await res.json()).choices?.[0]?.message?.content?.trim() || about
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.error || 'تعذّرت إعادة الصياغة')
+  return data.text || about
 }
