@@ -137,7 +137,7 @@ function EntryDetail({ e, person, onClose, entries }) {
 function statementText(person, list) {
   const lines = [`كشف حساب — ${person.name}`, `بتاريخ ${fmtDate(todayISO(), { day: 'numeric', month: 'long', year: 'numeric' })}`, '']
   for (const e of list) lines.push(`• ${fmtDate(e.date, { day: 'numeric', month: 'short' })} ${kindOf(e.kind).label}: ${e.kind === 'item' ? e.note + (e.returnedAt ? ' (أُرجع)' : ' (لم يُرجع)') : `${e.dir === 'lend' ? 'لي' : 'عليّ'} ${money(e.amount, e.currency)} · مدفوع ${money(paidOf(e), e.currency)} · باقي ${money(remainingOf(e), e.currency)}`}`)
-  lines.push('', `الصافي: ${netLine(netByCurrency(list))} (+ لي، − عليّ)`, '— من تطبيق «يومي»')
+  lines.push('', `الصافي: ${netLine(netByCurrency(list))} (+ لي، − عليّ)`, '— من تطبيق «رفيقي»')
   return lines.join('\n')
 }
 

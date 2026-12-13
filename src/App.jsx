@@ -67,7 +67,7 @@ export default function App() {
       )}
       {updateReady && (
         <div className="fixed z-[1050] inset-x-4 bottom-[calc(var(--nav-h)+var(--safe-bottom)+14px)] mx-auto max-w-sm rounded-2xl bg-ink text-white shadow-xl px-4 py-3 flex items-center gap-3 fade-in" role="status">
-          <p className="flex-1 text-sm font-bold">يتوفر تحديث جديد ليومي</p>
+          <p className="flex-1 text-sm font-bold">يتوفر تحديث جديد لرفيقي</p>
           <button type="button" className="shrink-0 rounded-xl bg-white text-ink text-sm font-extrabold px-3 py-1.5" onClick={() => updateReady()}>حدّث الآن</button>
           <button type="button" aria-label="إغلاق" className="shrink-0 text-white/70 font-bold px-1" onClick={() => setUpdateReady(null)}>✕</button>
         </div>

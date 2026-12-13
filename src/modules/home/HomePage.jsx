@@ -31,7 +31,7 @@ export default function HomePage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <img src="/favicon.svg" alt="" className="size-9 rounded-xl ring-2 ring-white/20" />
-              <span className="font-extrabold text-xl">يومي</span>
+              <span className="font-extrabold text-xl">رفيقي</span>
             </div>
             <div className="flex items-center gap-1">
               {cloudEnabled && (user ? (

@@ -124,4 +124,4 @@ describe('دمج القيم', () => {
   it('قيم أخرى: تفوز النسخة', () => expect(mergeStoredValues(j('x'), j('y'))).toBe(j('y')))
 })
 
-it('اسم الملف', () => expect(backupFileName(new Date(2026, 11, 2))).toBe('yawmi-backup-2026-12-02.yawmi'))
+it('اسم الملف', () => expect(backupFileName(new Date(2026, 11, 2))).toBe('rafeqi-backup-2026-12-02.yawmi'))

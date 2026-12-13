@@ -28,7 +28,7 @@ export class BackupError extends Error {
 const MSG = {
   'password-required': 'يرجى إدخال كلمة المرور.',
   'password-short': `كلمة المرور قصيرة؛ الحد الأدنى ${MIN_PASSWORD_LENGTH} أحرف.`,
-  'not-backup': 'هذا الملف ليس نسخة احتياطية مشفّرة من «يومي».',
+  'not-backup': 'هذا الملف ليس نسخة احتياطية مشفّرة من «رفيقي».',
   'unsupported-version': 'إصدار هذه النسخة أحدث من إصدار التطبيق الحالي؛ حدّث التطبيق ثم أعد المحاولة.',
   corrupt: 'الملف تالف أو غير مكتمل ولا يمكن قراءته.',
   'wrong-password': 'كلمة المرور غير صحيحة، أو أن الملف تالف.',
@@ -203,8 +203,8 @@ export async function decryptBackup(bytes, password) {
   return { payload, summary, header: { format: header.format, appVersion: header.appVersion ?? null, createdAt: header.createdAt ?? null, meta: header.meta ?? null } }
 }
 
-/** اسم ملف مقترح: yawmi-backup-2026-12-02.yawmi (بتاريخ الجهاز المحلي) */
+/** اسم ملف مقترح: rafeqi-backup-2026-12-02.yawmi (الامتداد .yawmi باقٍ لتوافق النسخ القديمة) (بتاريخ الجهاز المحلي) */
 export function backupFileName(d = new Date()) {
   const p = (n) => String(n).padStart(2, '0')
-  return `yawmi-backup-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}${BACKUP_EXT}`
+  return `rafeqi-backup-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}${BACKUP_EXT}`
 }
