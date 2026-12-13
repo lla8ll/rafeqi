@@ -7,6 +7,7 @@ import { supabase, cloudEnabled } from './supabase.js'
 import { PREFIX_APP, allAppKeys, readMtimes, touchKeys, notifyAll, onLocalChange, listBlobKeys, loadBlob, saveBlob, deleteBlob } from './storage.js'
 import { allModules, clearDemoData } from './modules.js'
 import { tombstoneIds } from './fileTombstones.js'
+import { mergeLists } from './mergeLists.js'
 import { createStore, get as idbGet, set as idbSet, del as idbDel } from 'idb-keyval'
 
 const STATE_KEY = 'yawmi-sync:state'
@@ -79,8 +80,12 @@ async function pull(state, { merge = false } = {}) {
   const mt = readMtimes()
   let changed = false
   for (;;) {
-    let q = supabase.from('records').select('module,key,payload,updated_at,server_updated_at,deleted').order('server_updated_at', { ascending: true }).limit(PAGE)
-    if (state.cursor) q = q.gt('server_updated_at', state.cursor)
+    let q = supabase.from('records').select('id,module,key,payload,updated_at,server_updated_at,deleted')
+      .order('server_updated_at', { ascending: true }).order('id', { ascending: true }).limit(PAGE)
+    // مؤشر مركّب (وقت + id) حتى لا تضيع صفوف متساوية الوقت عند حدود الصفحات
+    const cur = typeof state.cursor === 'string' ? { t: state.cursor, id: null } : state.cursor
+    if (cur?.t && cur.id) q = q.or(`server_updated_at.gt.${cur.t},and(server_updated_at.eq.${cur.t},id.gt.${cur.id})`)
+    else if (cur?.t) q = q.gt('server_updated_at', cur.t)
     const { data, error } = await q
     if (error) throw error
     for (const row of data) {
@@ -89,22 +94,42 @@ async function pull(state, { merge = false } = {}) {
       const base = state.base[fk]
       const remoteT = Date.parse(row.updated_at)
       const localDirty = base ? hash(localRaw) !== base.h : localRaw != null
-      if (!localDirty && base && base.t === remoteT) { state.cursor = row.server_updated_at; continue } // صدى لنفس ما رفعناه
+      if (!localDirty && base && base.t === remoteT) { state.cursor = { t: row.server_updated_at, id: row.id }; continue } // صدى لنفس ما رفعناه
       let remoteRaw = row.deleted ? null : JSON.stringify(row.payload)
       if (localDirty) {
+        let localParsed = null
+        try { localParsed = localRaw != null ? JSON.parse(localRaw) : null } catch { /* تالف */ }
+        if (Array.isArray(localParsed) && Array.isArray(row.payload) && !row.deleted) {
+          let deletedMap = {}
+          try { deletedMap = JSON.parse(localStorage.getItem(`${PREFIX_APP}core:deletedItems`) || '{}') } catch { /* ignore */ }
+          const merged = mergeLists(localParsed, row.payload, {
+            tombstones: deletedMap[fk] || [],
+            onConflict: ({ id, loser }) => {
+              try {
+                const log = JSON.parse(localStorage.getItem('yawmi-conflicts') || '[]')
+                localStorage.setItem('yawmi-conflicts', JSON.stringify([{ at: new Date().toISOString(), key: fk, id, loser }, ...log].slice(0, 50)))
+              } catch { /* ignore */ }
+            },
+          })
+          const mergedRaw = JSON.stringify(merged)
+          if (mergedRaw !== JSON.stringify(row.payload)) touchKeys([fk])
+          localStorage.setItem(fk, mergedRaw)
+          state.base[fk] = { h: hash(JSON.stringify(row.payload)), t: remoteT }
+          changed = true; state.cursor = { t: row.server_updated_at, id: row.id }; continue
+        }
         if (merge && localRaw != null && remoteRaw != null) {
           try { remoteRaw = JSON.stringify(mergeValues(row.payload, JSON.parse(localRaw))) } catch { /* keep remote */ }
           if (remoteRaw !== JSON.stringify(row.payload)) touchKeys([fk]) // ستُرفع النسخة المدموجة
           localStorage.setItem(fk, remoteRaw)
           state.base[fk] = { h: hash(JSON.stringify(row.payload)), t: remoteT }
-          changed = true; state.cursor = row.server_updated_at; continue
+          changed = true; state.cursor = { t: row.server_updated_at, id: row.id }; continue
         }
-        if ((mt[fk] || 0) > remoteT) { state.cursor = row.server_updated_at; continue } // المحلي أحدث — يُرفع لاحقًا
+        if ((mt[fk] || 0) > remoteT) { state.cursor = { t: row.server_updated_at, id: row.id }; continue } // المحلي أحدث — يُرفع لاحقًا
       }
       if (remoteRaw == null) localStorage.removeItem(fk); else localStorage.setItem(fk, remoteRaw)
       state.base[fk] = { h: hash(remoteRaw), t: remoteT }
       changed = true
-      state.cursor = row.server_updated_at
+      state.cursor = { t: row.server_updated_at, id: row.id }
     }
     if (data.length < PAGE) break
   }
