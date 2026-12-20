@@ -13,23 +13,23 @@
   },
   "dependencies": {
     "@fontsource/tajawal": "^5.3.1",
-    "@supabase/supabase-js": "^2.120.0",
+    "@supabase/supabase-js": "^2.120.1",
     "adhan": "^4.4.6",
     "idb-keyval": "^6.3.0",
     "leaflet": "^1.9.4",
-    "lucide-react": "^1.89.0",
+    "lucide-react": "^1.93.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-leaflet": "^5.0.0",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^6.3.1",
-    "playwright": "^1.65.2",
+    "playwright": "^1.66.0",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.2",
+    "vite": "^8.4.4",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"
   },
