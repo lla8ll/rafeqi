@@ -31,3 +31,12 @@ it('تسمح سياسة الصور بمصدر خريطة الأماكن الفع
   const csp = headers.find((h) => h.key === 'Content-Security-Policy').value
   expect(csp.split(';').find((rule) => rule.trim().startsWith('img-src')).split(' ')).toContain('https://tile.openstreetmap.org')
 })
+
+it('يسمح للعامل بجلب بلاطات الخريطة عند التحكم بالصفحة', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const config = JSON.parse(await readFile('vercel.json', 'utf8'))
+  const headers = config.headers.find((rule) => rule.source === '/(.*)').headers
+  const csp = headers.find((h) => h.key === 'Content-Security-Policy').value
+  const connections = csp.split(';').find((rule) => rule.trim().startsWith('connect-src'))
+  expect(connections.split(' ')).toContain('https://tile.openstreetmap.org')
+})
