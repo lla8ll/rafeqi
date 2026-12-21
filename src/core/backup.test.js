@@ -151,3 +151,11 @@ describe('توافق النسخ القديمة (.yawmi)', () => {
     expect(JSON.parse(out.data['rafeqi:agenda:tasks']).map((x) => x.id).sort()).toEqual(['a', 'b'])
   })
 })
+
+describe('SEC-03 حدود حجم النسخة', () => {
+  it('يرفض ملفًا غير data: وملفًا فوق الحد', async () => {
+    const { validatePayload } = await import('./backup.js')
+    expect(() => validatePayload({ app: 'rafeqi', data: {}, files: { a: 'https://evil.example/x' } })).toThrow()
+    expect(() => validatePayload({ app: 'rafeqi', data: {}, files: { a: 'data:image/png;base64,' + 'A'.repeat(29 * 1024 * 1024) } })).toThrow()
+  })
+})
