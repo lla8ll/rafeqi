@@ -91,6 +91,7 @@ async function pull(state, { merge = false } = {}) {
     if (cur?.t && cur.id) q = q.or(`server_updated_at.gt.${cur.t},and(server_updated_at.eq.${cur.t},id.gt.${cur.id})`)
     else if (cur?.t) q = q.gt('server_updated_at', cur.t)
     const { data, error } = await q
+    checkOwner(state)
     if (error) throw error
     for (const row of data) {
       const fk = fullKey(row.module, row.key)
@@ -159,6 +160,7 @@ async function push(state) {
     hashes[`${module}\u0000${key}`] = { fk, h, t }
   }
   for (let i = 0; i < rows.length; i += 100) {
+    checkOwner(state)
     const chunk = rows.slice(i, i + 100)
     const { error } = await supabase.from('records').upsert(chunk, { onConflict: 'user_id,module,key' })
     if (error) throw error
@@ -168,7 +170,20 @@ async function push(state) {
 }
 
 // ---------- الملفات (صور/صوت) ----------
+function stillOwner(state) {
+  return currentUser?.id === state.owner && syncOwner() === state.owner
+}
+
+function checkOwner(state) {
+  if (!stillOwner(state)) throw new Error('تغيّر الحساب')
+}
+
 async function syncFiles(state, userId) {
+  await ensureMetaMigrated()
+  const snap = await idbGet('guest-snapshot', metaStore)
+  // الإصدارات القديمة لم تسجل اختيار الرفع، فلا نفترض الموافقة.
+  const excluded = new Set(state.includeGuestFiles === true ? [] : snap?.blobs || [])
+  checkOwner(state)
   const bucket = supabase.storage.from('files')
   const remote = new Set()
   for (let offset = 0; ; offset += 1000) {
@@ -178,6 +193,8 @@ async function syncFiles(state, userId) {
     if (data.length < 1000) break
   }
   const local = new Set(await listBlobKeys())
+  checkOwner(state)
+  for (const id of excluded) { local.delete(id); remote.delete(id) }
   state.files = state.files || {}
   // شواهد الحذف: احذف من السحابة ومن هذا الجهاز، ولا ترفع ولا تنزّل المحذوف
   let tombstoneList = []; try { tombstoneList = JSON.parse(localStorage.getItem(`${PREFIX_APP}core:deletedFiles`) || '[]') } catch { /* تالف: يُحجر عند القراءة العادية */ }
@@ -189,12 +206,14 @@ async function syncFiles(state, userId) {
     toRemoveRemote.forEach((id) => { remote.delete(id); delete state.files[id] })
   }
   for (const id of tombstones) {
+    checkOwner(state)
     if (local.has(id)) { await deleteBlob(id, { tombstone: false }); local.delete(id); delete state.files[id] }
   }
   for (const id of local) {
     if (tombstones.has(id)) continue
     if (remote.has(id)) { state.files[id] = true; continue }
     const blob = await loadBlob(id)
+    checkOwner(state)
     if (!blob) continue
     const { error } = await bucket.upload(`${userId}/${id}`, blob, { contentType: blob.type || 'application/octet-stream', upsert: true })
     if (error) throw error
@@ -204,7 +223,8 @@ async function syncFiles(state, userId) {
   for (const id of remote) {
     if (local.has(id) || tombstones.has(id)) continue
     const { data, error } = await bucket.download(`${userId}/${id}`)
-    if (error) continue
+    checkOwner(state)
+    if (error) throw error
     await saveBlob(id, data)
     state.files[id] = true
     downloaded++
@@ -227,13 +247,18 @@ export async function syncNow(opts = {}) {
     if (!state || state.owner !== currentUser.id) { setStatus({ phase: 'idle' }); return }
     try {
       const pulled = await pull(state, opts)
+      checkOwner(state)
       await push(state)
+      checkOwner(state)
       writeState(state)
-      const files = await syncFiles(state, currentUser.id).catch((e) => { console.warn('file sync', e); return 0 })
+      if (pulled) notifyAll()
+      const files = await syncFiles(state, state.owner)
+      checkOwner(state)
       writeState(state)
-      if (pulled || files) notifyAll()
+      if (files) notifyAll()
       setStatus({ phase: 'idle', lastSyncedAt: Date.now(), error: null })
     } catch (e) {
+      if (!stillOwner(state)) return
       writeState(state)
       setStatus({ phase: navigator.onLine === false ? 'offline' : 'error', error: e?.message || String(e) })
     }
@@ -258,7 +283,7 @@ export async function startFirstSync(user, mode, { dropDemo = false } = {}) {
     if (dropDemo) clearDemoData()
     touchKeys(allAppKeys())
   }
-  writeState({ owner: user.id, cursor: null, base: {}, files: {} })
+  writeState({ owner: user.id, includeGuestFiles: mode === 'upload', cursor: null, base: {}, files: {} })
   currentUser = user
   notifyAll()
   await syncNow({ merge: mode === 'upload' })

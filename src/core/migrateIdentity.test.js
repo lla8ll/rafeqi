@@ -84,3 +84,20 @@ describe('ترحيل مفاتيح التخزين من yawmi إلى rafeqi', () =
     expect(Object.keys(snap.data)).toEqual(['rafeqi:core:profile'])
   })
 })
+
+describe('سلامة القيم المتعارضة', () => {
+  it('يحفظ نسخة واحدة خارج المزامنة ولا يحجر رموز الدخول', () => {
+    const s = fakeStorage({ 'yawmi:agenda:tasks': '[1]', 'rafeqi:agenda:tasks': '[2]',
+      'yawmi-auth': 'old', 'rafeqi-auth': 'current' })
+    migrateWebStorage(s, fakeStorage())
+    migrateWebStorage(s, fakeStorage())
+    expect(s.getItem('rafeqi:agenda:tasks')).toBe('[2]')
+    expect([...s.map].filter(([k]) => k.startsWith('rafeqi-quarantine:')).map(([, v]) => v)).toEqual(['[1]'])
+  })
+  it('يبقي الأصل إذا تعذّر حفظ نسخة الاستعادة', () => {
+    const s = fakeStorage({ 'yawmi:agenda:tasks': '[1]', 'rafeqi:agenda:tasks': '[2]' })
+    s.setItem = () => { throw new Error('quota') }
+    migrateWebStorage(s, fakeStorage())
+    expect(s.getItem('yawmi:agenda:tasks')).toBe('[1]')
+  })
+})

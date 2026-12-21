@@ -2,17 +2,18 @@
 const pad = (n) => String(n).padStart(2, '0')
 const utc = (d) => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`
 const day = (iso) => iso.replaceAll('-', '')
-const esc = (s = '') => String(s).replace(/[\\,;]/g, (m) => `\\${m}`).replace(/\n/g, '\\n')
+const esc = (s = '') => String(s).replace(/[\\,;]/g, (m) => `\\${m}`).replace(/\r\n?|\n/g, '\\n')
 
 /**
  * events: [{ uid, title, description, location, start: Date|'YYYY-MM-DD', end?, allDay?, alarmsMinutes?: number[] }]
  */
 export function buildIcs(events) {
-  const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rafeqi//AR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH']
+  const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rafiqi//AR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH']
+  // ثبات UID يمنع تكرار الأحداث المستوردة قبل تغيير الهوية.
   for (const e of events) {
     out.push('BEGIN:VEVENT', `UID:${e.uid}@yawmi`, `DTSTAMP:${utc(new Date())}`)
     if (e.allDay) {
-      const next = new Date(`${e.start}T12:00:00`); next.setDate(next.getDate() + 1)
+      const next = new Date(`${e.start}T00:00:00Z`); next.setUTCDate(next.getUTCDate() + 1)
       out.push(`DTSTART;VALUE=DATE:${day(e.start)}`, `DTEND;VALUE=DATE:${utc(next).slice(0, 8)}`)
     } else {
       out.push(`DTSTART:${utc(e.start)}`, `DTEND:${utc(e.end || new Date(e.start.getTime() + 3600000))}`)
