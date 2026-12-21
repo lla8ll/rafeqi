@@ -1,11 +1,13 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.threebot.rafeqi",
       "sha256_cert_fingerprints": [
-        "REPLACE_WITH_SHA256_FINGERPRINT_FROM_PLAY_CONSOLE_OR_SIGNING_KEY"
+        "6A:63:1C:52:BB:B0:02:3E:C6:B3:21:0B:F4:D2:D1:AF:84:8F:D2:E4:E3:F0:5D:74:CF:5A:36:26:A7:E4:F0:7F"
       ]
     }
   }
