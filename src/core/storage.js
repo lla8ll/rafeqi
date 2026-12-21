@@ -5,8 +5,12 @@ import { quarantineRaw } from './quarantine.js'
 import { addTombstone } from './fileTombstones.js'
 import { recordDeletedItems } from './mergeLists.js'
 import { get as idbGet, set as idbSet, del as idbDel, keys as idbKeys, createStore } from 'idb-keyval'
+import { APP_PREFIX, LEGACY_APP_PREFIX, migrateWebStorage, migrateIndexedDb, renameAppKey } from './migrateIdentity.js'
 
-const PREFIX = 'yawmi:'
+// ترحيل معرّفات الهوية القديمة قبل أي قراءة لبيانات التطبيق
+migrateWebStorage()
+
+const PREFIX = APP_PREFIX
 const listeners = new Set()
 const changeHooks = new Set()
 const emit = (key) => { listeners.forEach((l) => l(key)); changeHooks.forEach((h) => { try { h(key) } catch { /* ignore */ } }) }
@@ -15,7 +19,7 @@ const emit = (key) => { listeners.forEach((l) => l(key)); changeHooks.forEach((h
 export function onLocalChange(fn) { changeHooks.add(fn); return () => changeHooks.delete(fn) }
 
 // وقت آخر تعديل محلي لكل مفتاح (للمزامنة: الأحدث يفوز)
-const MTIME_KEY = 'yawmi-sync:mtime'
+const MTIME_KEY = 'rafeqi-sync:mtime'
 export function readMtimes() { try { return JSON.parse(localStorage.getItem(MTIME_KEY)) || {} } catch { return {} } }
 export function touchKeys(fullKeys) {
   const m = readMtimes(); const now = Date.now()
@@ -27,7 +31,7 @@ export const PREFIX_APP = PREFIX
 export const storageKey = (ns, key) => `${PREFIX}${ns}:${key}`
 
 export function readJSON(ns, key, fallback) {
-  const raw = localStorage.getItem(storageKey(ns, key))
+  const raw = localStorage.getItem(storageKey(ns, key)) ?? localStorage.getItem(LEGACY_APP_PREFIX + ns + ':' + key)
   if (raw == null) return fallback
   try {
     return JSON.parse(raw)
@@ -84,7 +88,7 @@ export function allAppKeys() {
 
 const cache = new Map()
 function snapshot(fullKey) {
-  const raw = localStorage.getItem(fullKey)
+  const raw = localStorage.getItem(fullKey) ?? localStorage.getItem(LEGACY_APP_PREFIX + fullKey.slice(PREFIX.length))
   const c = cache.get(fullKey)
   if (c && c.raw === raw) return c.value
   let value
@@ -136,16 +140,18 @@ export function notifyAll() { cache.clear(); emit('*') }
 export const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`)
 
 // ---------- IndexedDB للملفات ----------
-const blobStore = createStore('yawmi-files', 'files')
+const blobStore = createStore('rafeqi-files', 'files')
+const ensureBlobsMigrated = () => migrateIndexedDb('yawmi-files', 'files', blobStore)
 
-export const saveBlob = (id, blob) => idbSet(id, blob, blobStore)
-export const loadBlob = (id) => idbGet(id, blobStore)
+export const saveBlob = async (id, blob) => { await ensureBlobsMigrated(); return idbSet(id, blob, blobStore) }
+export const loadBlob = async (id) => { await ensureBlobsMigrated(); return idbGet(id, blobStore) }
 export async function deleteBlob(id, { tombstone = true } = {}) {
+  await ensureBlobsMigrated()
   await idbDel(id, blobStore)
   // شاهد حذف يتزامن مع الحساب حتى لا يعود الملف من جهاز آخر
   if (tombstone) writeJSON('core', 'deletedFiles', addTombstone(readJSON('core', 'deletedFiles', []), id))
 }
-export const listBlobKeys = () => idbKeys(blobStore)
+export const listBlobKeys = async () => { await ensureBlobsMigrated(); return idbKeys(blobStore) }
 
 /** يحمّل ملفًا من IndexedDB ويعيد رابط object URL له (أو null) */
 export function useBlobUrl(id) {
@@ -187,7 +193,7 @@ export async function exportBackup() {
     const b = await loadBlob(k)
     if (b) files[k] = await blobToDataUrl(b)
   }
-  return { app: 'yawmi', version: 1, exportedAt: new Date().toISOString(), data, files }
+  return { app: 'rafeqi', version: 1, exportedAt: new Date().toISOString(), data, files }
 }
 
 /**
@@ -196,8 +202,15 @@ export async function exportBackup() {
  * mode = 'replace': يستبدل كل بيانات التطبيق وملفاته بمحتوى النسخة.
  */
 export async function importBackup(obj, { mode = 'merge' } = {}) {
-  if (!obj || obj.app !== 'yawmi') throw new Error('ملف غير صالح')
-  const incoming = Object.entries(obj.data || {}).filter(([k]) => k.startsWith(PREFIX))
+  if (!obj || (obj.app !== 'rafeqi' && obj.app !== 'yawmi')) throw new Error('ملف غير صالح')
+  // نسخ قديمة بمفاتيح yawmi: تُعاد تسميتها، وعند التكرار تُدمج القيمتان
+  const byKey = new Map()
+  for (const [k, v] of Object.entries(obj.data || {})) {
+    if (!k.startsWith(PREFIX) && !k.startsWith(LEGACY_APP_PREFIX)) continue
+    const nk = renameAppKey(k)
+    byKey.set(nk, byKey.has(nk) ? mergeStoredValues(byKey.get(nk), v) : v)
+  }
+  const incoming = [...byKey.entries()]
   const incomingKeys = new Set(incoming.map(([k]) => k))
   const touched = []
   if (mode === 'replace') {

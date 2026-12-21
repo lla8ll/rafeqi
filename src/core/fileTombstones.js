@@ -1,4 +1,4 @@
-// شواهد حذف الملفات: قائمة {id, at} تُحفظ في yawmi:core:deletedFiles فتتزامن
+// شواهد حذف الملفات: قائمة {id, at} تُحفظ في rafeqi:core:deletedFiles فتتزامن
 // عبر جدول records نفسه، وتمنع عودة صورة/صوت محذوف من جهاز آخر.
 export const TOMBSTONE_MAX_AGE_MS = 180 * 24 * 60 * 60 * 1000
 

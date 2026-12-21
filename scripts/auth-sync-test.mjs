@@ -10,7 +10,7 @@ const OUT = process.env.OUT || 'previews'
 const { TEST_EMAIL_A: A, TEST_EMAIL_B: B, TEST_PASSWORD: PW, VITE_SUPABASE_URL: URL_, VITE_SUPABASE_ANON_KEY: KEY } = process.env
 mkdirSync(OUT, { recursive: true })
 const ok = (c, m) => { if (!c) throw new Error('FAIL: ' + m); console.log('✓', m) }
-const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] })
+const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] })
 const errors = []
 const watch = (page, label) => {
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`[${label}] ${m.type()}: ${m.text()}`) })
@@ -98,8 +98,8 @@ ok(!files.data || files.data.length === 0, 'B cannot list A files')
 
 // مزامنة الملفات (صورة في IndexedDB → Storage)
 await p1.evaluate(() => new Promise((res, rej) => {
-  const r = indexedDB.open('yawmi-files')
-  r.onsuccess = () => { const tx = r.result.transaction('files', 'readwrite'); tx.objectStore('files').put(new Blob(['yawmi-test-file'], { type: 'text/plain' }), 'test-blob-1'); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error) }
+  const r = indexedDB.open('rafeqi-files')
+  r.onsuccess = () => { const tx = r.result.transaction('files', 'readwrite'); tx.objectStore('files').put(new Blob(['rafeqi-test-file'], { type: 'text/plain' }), 'test-blob-1'); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error) }
   r.onerror = () => rej(r.error)
 }))
 // الاسم النهائي للّقطات
@@ -130,7 +130,7 @@ await p2.getByRole('button', { name: 'استخدم بيانات حسابي فق�
 await p2.getByRole('dialog').waitFor({ state: 'detached', timeout: 20000 })
 await p2.goto(BASE + '/', { waitUntil: 'networkidle' }); await p2.waitForTimeout(1500)
 ok(await p2.getByText('يا هيل').isVisible(), 'device 2 pulled A data')
-const gotFile = await p2.evaluate(() => new Promise((res) => { const r = indexedDB.open('yawmi-files'); r.onsuccess = () => { const q = r.result.transaction('files').objectStore('files').get('test-blob-1'); q.onsuccess = () => res(q.result ? q.result.size : 0); q.onerror = () => res(0) }; r.onerror = () => res(0) }))
+const gotFile = await p2.evaluate(() => new Promise((res) => { const r = indexedDB.open('rafeqi-files'); r.onsuccess = () => { const q = r.result.transaction('files').objectStore('files').get('test-blob-1'); q.onsuccess = () => res(q.result ? q.result.size : 0); q.onerror = () => res(0) }; r.onerror = () => res(0) }))
 ok(gotFile > 0, 'device 2 downloaded A file into IndexedDB')
 await p2.screenshot({ path: `${OUT}/desktop-home-signed-in.png` })
 await p2.goto(BASE + '/account', { waitUntil: 'networkidle' }); await waitSynced(p2); await p2.waitForTimeout(400)

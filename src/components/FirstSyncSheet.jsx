@@ -15,7 +15,7 @@ export default function FirstSyncSheet() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const demo = hasDemoData()
-  const localCount = allAppKeys().filter((k) => !k.startsWith('yawmi:core:')).length
+  const localCount = allAppKeys().filter((k) => !k.startsWith('rafeqi:core:')).length
 
   useEffect(() => {
     if (!pendingFirstSync || !user) return

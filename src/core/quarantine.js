@@ -1,6 +1,6 @@
 // حجر البيانات التالفة: إذا تلف JSON مفتاح ما، نحفظ نسخته الخام هنا قبل أي استبدال،
-// حتى لا تضيع البيانات بصمت. المفاتيح خارج بادئة yawmi: فلا تدخل المزامنة أو النسخة الاحتياطية.
-export const QUARANTINE_PREFIX = 'yawmi-quarantine:'
+// حتى لا تضيع البيانات بصمت. المفاتيح خارج بادئة rafeqi: فلا تدخل المزامنة أو النسخة الاحتياطية.
+export const QUARANTINE_PREFIX = 'rafeqi-quarantine:'
 
 const stamp = () => new Date().toISOString().replace(/[:.]/g, '-')
 

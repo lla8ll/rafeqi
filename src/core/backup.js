@@ -1,25 +1,30 @@
-// النسخ الاحتياطي المشفّر (.yawmi) — تشفير كامل على الجهاز بـ Web Crypto، بدون أي خادم أو مفتاح.
+// النسخ الاحتياطي المشفّر (.rafeqi) — تشفير كامل على الجهاز بـ Web Crypto، بدون أي خادم أو مفتاح.
+// تُقبل عند الاستعادة ملفات الاسم القديم (.yawmi بترويسة "YAWMIBK1") وتُحوَّل مفاتيحها تلقائيًا.
 //
 // تنسيق الملف (الإصدار 1، ثنائي):
-//   [0..8)   الترويسة السحرية  "YAWMIBK1"
+//   [0..8)   الترويسة السحرية  "RAFEQIBK"
 //   [8..12)  طول ترويسة JSON (uint32 big-endian)
 //   [12..)   ترويسة JSON (UTF-8) — بيانات وصفية غير سرّية + معاملات التشفير، وتُستخدم AAD لـ AES-GCM
 //   [..end]  النص المشفّر (AES-256-GCM، مع وسم المصادقة في آخره)
 // المشتق: PBKDF2-HMAC-SHA256 بملح عشوائي 16 بايت وعدد دورات مخزَّن في الترويسة (الافتراضي 600,000).
 // المحتوى قبل التشفير: JSON لنسخة التطبيق (data + files) مضغوطًا gzip عند توفر CompressionStream.
 
-export const BACKUP_EXT = '.yawmi'
+export const BACKUP_EXT = '.rafeqi'
+export const LEGACY_BACKUP_EXT = '.yawmi'
 export const BACKUP_FORMAT = 1
 export const KDF_ITERATIONS = 600_000
 export const MIN_ITERATIONS = 310_000
 export const MAX_ITERATIONS = 5_000_000
 export const MIN_PASSWORD_LENGTH = 8
 
-const MAGIC = new TextEncoder().encode('YAWMIBK1')
+const MAGIC = new TextEncoder().encode('RAFEQIBK')
+const LEGACY_MAGIC = new TextEncoder().encode('YAWMIBK1')
 const SALT_LEN = 16
 const IV_LEN = 12
 const MAX_HEADER = 64 * 1024
-const APP_PREFIX = 'yawmi:'
+const APP_PREFIX = 'rafeqi:'
+const LEGACY_APP_PREFIX = 'yawmi:'
+const APP_NAMES = ['rafeqi', 'yawmi'] // الثاني اسم قديم يُقبل عند الاستعادة فقط
 
 export class BackupError extends Error {
   constructor(code, message) { super(message); this.name = 'BackupError'; this.code = code }
@@ -74,16 +79,38 @@ async function deriveKey(password, salt, iterations, usages) {
 // ---------- التحقق من محتوى النسخة وضمّه ----------
 /** يتحقق من بنية نسخة التطبيق (قبل التشفير أو بعد فكّه) ويعيد ملخصًا */
 export function validatePayload(obj) {
-  if (!obj || typeof obj !== 'object' || obj.app !== 'yawmi') throw fail('invalid-payload')
+  if (!obj || typeof obj !== 'object' || !APP_NAMES.includes(obj.app)) throw fail('invalid-payload')
   const data = obj.data ?? {}
   const files = obj.files ?? {}
   if (typeof data !== 'object' || Array.isArray(data) || typeof files !== 'object' || Array.isArray(files)) throw fail('invalid-payload')
   for (const [k, v] of Object.entries(data)) {
-    if (!k.startsWith(APP_PREFIX) || typeof v !== 'string') throw fail('invalid-payload')
+    if ((!k.startsWith(APP_PREFIX) && !k.startsWith(LEGACY_APP_PREFIX)) || typeof v !== 'string') throw fail('invalid-payload')
     try { JSON.parse(v) } catch { throw fail('invalid-payload') }
   }
   for (const [k, v] of Object.entries(files)) if (!k || typeof v !== 'string' || !v.startsWith('data:')) throw fail('invalid-payload')
   return { keys: Object.keys(data).length, files: Object.keys(files).length, exportedAt: typeof obj.exportedAt === 'string' ? obj.exportedAt : null }
+}
+
+/** يحوّل نسخة قديمة (app/مفاتيح yawmi) للهوية الجديدة دون تغيير محتوى المستخدم */
+export function normalizePayload(obj) {
+  validatePayload(obj)
+  const data = {}
+  for (const [k, v] of Object.entries(obj.data ?? {})) {
+    const nk = k.startsWith(LEGACY_APP_PREFIX) ? APP_PREFIX + k.slice(LEGACY_APP_PREFIX.length) : k
+    let value = v
+    if (nk === `${APP_PREFIX}core:deletedItems`) {
+      try {
+        const map = JSON.parse(v)
+        if (map && typeof map === 'object' && !Array.isArray(map)) {
+          const renamed = {}
+          for (const [mk, mv] of Object.entries(map)) renamed[mk.startsWith(LEGACY_APP_PREFIX) ? APP_PREFIX + mk.slice(LEGACY_APP_PREFIX.length) : mk] = mv
+          value = JSON.stringify(renamed)
+        }
+      } catch { /* validatePayload تحقق من JSON أصلًا */ }
+    }
+    data[nk] = nk in data ? mergeStoredValues(data[nk], value) : value
+  }
+  return { ...obj, app: 'rafeqi', data }
 }
 
 const isIdList = (a) => Array.isArray(a) && a.length > 0 && a.every((x) => x && typeof x === 'object' && !Array.isArray(x) && x.id != null)
@@ -114,14 +141,15 @@ export function mergeStoredValues(localRaw, incomingRaw) {
 // ---------- الحاوية ----------
 function parseContainer(bytes) {
   if (!(bytes instanceof Uint8Array)) bytes = new Uint8Array(bytes)
-  if (bytes.length < MAGIC.length + 4 || MAGIC.some((b, i) => bytes[i] !== b)) throw fail('not-backup')
+  const magicOk = (m) => m.every((b, i) => bytes[i] === b)
+  if (bytes.length < MAGIC.length + 4 || (!magicOk(MAGIC) && !magicOk(LEGACY_MAGIC))) throw fail('not-backup')
   const hlen = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(MAGIC.length, false)
   const hStart = MAGIC.length + 4
   if (hlen === 0 || hlen > MAX_HEADER || hStart + hlen >= bytes.length) throw fail('corrupt')
   const headerBytes = bytes.subarray(hStart, hStart + hlen)
   let header
   try { header = JSON.parse(dec.decode(headerBytes)) } catch { throw fail('corrupt') }
-  if (!header || typeof header !== 'object' || header.app !== 'yawmi') throw fail('not-backup')
+  if (!header || typeof header !== 'object' || !APP_NAMES.includes(header.app)) throw fail('not-backup')
   if (!Number.isInteger(header.format) || header.format < 1) throw fail('corrupt')
   if (header.format > BACKUP_FORMAT) throw fail('unsupported-version')
   const kdf = header.kdf, cipher = header.cipher
@@ -143,7 +171,7 @@ export function readBackupHeader(bytes) {
 }
 
 /**
- * يشفّر نسخة التطبيق ويعيد بايتات ملف .yawmi
+ * يشفّر نسخة التطبيق ويعيد بايتات ملف .rafeqi
  * @param {object} payload ناتج exportBackup()
  * @param {string} password
  * @param {{appVersion?: string, iterations?: number}} [opts]
@@ -151,6 +179,7 @@ export function readBackupHeader(bytes) {
 export async function encryptBackup(payload, password, { appVersion = null, iterations = KDF_ITERATIONS } = {}) {
   if (typeof password !== 'string' || !password) throw fail('password-required')
   if (password.length < MIN_PASSWORD_LENGTH) throw fail('password-short')
+  payload = normalizePayload(payload)
   const summary = validatePayload(payload)
   const c = subtle()
   const salt = c.getRandomValues(new Uint8Array(SALT_LEN))
@@ -161,7 +190,7 @@ export async function encryptBackup(payload, password, { appVersion = null, iter
   if (gzip) plain = await pipeThrough(plain, new CompressionStream('gzip'))
   const header = {
     format: BACKUP_FORMAT,
-    app: 'yawmi',
+    app: 'rafeqi',
     appVersion,
     createdAt: new Date().toISOString(),
     kdf: { name: 'PBKDF2', hash: 'SHA-256', iterations, salt: toB64(salt), normalization: 'NFKC' },
@@ -181,7 +210,7 @@ export async function encryptBackup(payload, password, { appVersion = null, iter
   return out
 }
 
-/** يفكّ ملف .yawmi ويعيد { payload, summary, header } أو يرمي BackupError برسالة عربية */
+/** يفكّ ملف .rafeqi (أو .yawmi قديم) ويعيد { payload, summary, header } أو يرمي BackupError برسالة عربية */
 export async function decryptBackup(bytes, password) {
   if (typeof password !== 'string' || !password) throw fail('password-required')
   const { header, headerBytes, salt, iv, ciphertext } = parseContainer(bytes)
@@ -199,11 +228,12 @@ export async function decryptBackup(bytes, password) {
   }
   let payload
   try { payload = JSON.parse(dec.decode(plain)) } catch { throw fail('corrupt') }
+  payload = normalizePayload(payload)
   const summary = validatePayload(payload)
   return { payload, summary, header: { format: header.format, appVersion: header.appVersion ?? null, createdAt: header.createdAt ?? null, meta: header.meta ?? null } }
 }
 
-/** اسم ملف مقترح: rafeqi-backup-2026-12-02.yawmi (الامتداد .yawmi باقٍ لتوافق النسخ القديمة) (بتاريخ الجهاز المحلي) */
+/** اسم ملف مقترح: rafeqi-backup-2026-12-02.rafeqi (بتاريخ الجهاز المحلي) */
 export function backupFileName(d = new Date()) {
   const p = (n) => String(n).padStart(2, '0')
   return `rafeqi-backup-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}${BACKUP_EXT}`

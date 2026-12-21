@@ -11,7 +11,7 @@ mkdirSync(OUT, { recursive: true })
 let fails = 0
 const ok = (c, m) => { if (!c) { fails++; console.log('✗', m) } else console.log('✓', m) }
 const errors = []
-const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] })
+const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] })
 
 async function scenario(name, { time, init } = {}, fn) {
   console.log(`— ${name}`)
@@ -24,7 +24,7 @@ async function scenario(name, { time, init } = {}, fn) {
   page.on('pageerror', (e) => errors.push(`[${name}] pageerror: ${e.message}`))
   const go = async (p) => { await page.goto(BASE + p, { waitUntil: 'domcontentloaded', timeout: 20000 }); await page.waitForTimeout(1200) }
   const shot = async (n) => { await page.waitForTimeout(450); await page.screenshot({ path: join(OUT, `v1.4-${n}.png`) }) }
-  const keys = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('yawmi:')))
+  const keys = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('rafeqi:')))
   try { await fn({ page, ctx, go, shot, keys }) } catch (e) { fails++; console.log('✗ exception:', e.message.split('\n')[0]) }
   await ctx.close()
 }
@@ -48,9 +48,9 @@ await scenario('أسعار الصرف', {}, async ({ page, ctx, go, shot, keys }
   ok(Math.abs(kwd - 12.067) < 0.01 && Math.abs(usd - 3.75) < 0.01, `تحديث ناجح: KWD=${kwd} USD=${usd}`)
   ok((await page.getByTestId('fx-meta').innerText()).includes('آخر تحديث ناجح'), 'يظهر وقت آخر تحديث')
   await shot('dues-rates')
-  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('yawmi:huqooq:rates')))
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('rafeqi:huqooq:rates')))
   ok(Math.abs(stored.KWD - 12.067) < 0.01, 'القيم محفوظة في التخزين المحلي (تدخل النسخة الاحتياطية)')
-  ok((await keys()).includes('yawmi:huqooq:ratesMeta'), 'مفتاح ratesMeta موجود')
+  ok((await keys()).includes('rafeqi:huqooq:ratesMeta'), 'مفتاح ratesMeta موجود')
 })
 
 // ===== ٢) جهات الاتصال =====
@@ -74,8 +74,8 @@ await scenario('استيراد جهات الاتصال', {}, async ({ page, go, 
   await imp()
   const again = await page.locator('body').innerText()
   ok(again.includes('وُجدت جهة اتصال واحدة') && again.includes('استُبعدت جهتا اتصال'), 'إعادة الاستيراد لا تكرّر الموجود')
-  const rel = await page.evaluate(() => JSON.parse(localStorage.getItem('yawmi:sakina:relatives')))
-  ok(rel.filter((r) => !r.demo).length === 2, 'مخزَّنة في yawmi:sakina:relatives (تدخل النسخة الاحتياطية)')
+  const rel = await page.evaluate(() => JSON.parse(localStorage.getItem('rafeqi:sakina:relatives')))
+  ok(rel.filter((r) => !r.demo).length === 2, 'مخزَّنة في rafeqi:sakina:relatives (تدخل النسخة الاحتياطية)')
 })
 
 // ===== ٣) الأذكار: إملاء + ملف =====
@@ -141,8 +141,8 @@ await scenario('رمضان — أثناء الشهر', { time: '2027-03-04T21:00
   const stats = await page.getByTestId('ramadan-stats').innerText()
   ok(/تراويح\s*\n?\s*2/.test(stats.replace(/\n/g, ' ')) || stats.replace(/\s+/g, ' ').includes('2 تراويح'), `إحصاءات التراويح = ليلتان (${stats.replace(/\s+/g, ' ')})`)
   ok((await page.locator('body').innerText()).includes('مجموع ركعات التراويح: 28'), 'مجموع الركعات = ٢٨')
-  const data = await page.evaluate(() => JSON.parse(localStorage.getItem('yawmi:sakina:ramadan')))
-  ok(data['1448'].nights['26'].tarawih === 8 && data['1448'].nights['25'].tarawih === 20 && data['1448'].nights['27'].qiyam && data['1448'].nights['27'].itikaf, 'البيانات محفوظة في yawmi:sakina:ramadan')
+  const data = await page.evaluate(() => JSON.parse(localStorage.getItem('rafeqi:sakina:ramadan')))
+  ok(data['1448'].nights['26'].tarawih === 8 && data['1448'].nights['25'].tarawih === 20 && data['1448'].nights['27'].qiyam && data['1448'].nights['27'].itikaf, 'البيانات محفوظة في rafeqi:sakina:ramadan')
   await page.getByRole('button', { name: /أضف الإمساك والإفطار/ }).last().scrollIntoViewIfNeeded()
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /أضف الإمساك والإفطار/ }).last().click()])
   const ics = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8')
@@ -173,8 +173,8 @@ await scenario('قيام الليل', { time: '2027-03-04T02:30:00+03:00' }, asy
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('qiyam-ics').click()])
   const ics = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8')
   ok((ics.match(/BEGIN:VEVENT/g) || []).length === 14 && ics.includes('TRIGGER:-PT0M'), '١٤ حدثًا بتنبيه عند بداية الثلث الأخير')
-  const q = await page.evaluate(() => JSON.parse(localStorage.getItem('yawmi:sakina:qiyam')))
-  ok(q.remind === true && q.days['2027-03-04']?.done && q.days['2027-03-04'].rakaat === 11, 'الحفظ في yawmi:sakina:qiyam (ليلة تنتهي بفجر ٢٠٢٧-٠٣-٠٤)')
+  const q = await page.evaluate(() => JSON.parse(localStorage.getItem('rafeqi:sakina:qiyam')))
+  ok(q.remind === true && q.days['2027-03-04']?.done && q.days['2027-03-04'].rakaat === 11, 'الحفظ في rafeqi:sakina:qiyam (ليلة تنتهي بفجر ٢٠٢٧-٠٣-٠٤)')
   await shot('qiyam-done')
 })
 
@@ -196,8 +196,8 @@ await scenario('الصحة', {}, async ({ page, go, shot, keys }) => {
   ok((await page.getByTestId('health-bmi').innerText()).includes('26.9'), 'مؤشر كتلة الجسم 26.9 (زيادة وزن)')
   await page.getByTestId('health-section').evaluate((e) => e.scrollIntoView()); await page.waitForTimeout(200)
   await shot('health')
-  const h = await page.evaluate(() => JSON.parse(localStorage.getItem('yawmi:sakina:health')))
-  ok(Object.keys(h.entries).length === 2 && h.height === 175, 'مخزَّنة في yawmi:sakina:health')
+  const h = await page.evaluate(() => JSON.parse(localStorage.getItem('rafeqi:sakina:health')))
+  ok(Object.keys(h.entries).length === 2 && h.height === 175, 'مخزَّنة في rafeqi:sakina:health')
 })
 
 // ===== ٧) دليل اللمبات =====

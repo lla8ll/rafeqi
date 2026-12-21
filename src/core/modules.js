@@ -62,7 +62,7 @@ export function clearDemoData() {
   const keys = []
   for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i))
   for (const k of keys) {
-    if (!k?.startsWith('yawmi:') || k.startsWith('yawmi:core:')) continue
+    if (!k?.startsWith('rafeqi:') || k.startsWith('rafeqi:core:')) continue
     try {
       const v = JSON.parse(localStorage.getItem(k))
       if (v && !Array.isArray(v) && typeof v === 'object' && v.demo === true) { localStorage.removeItem(k); touchKeys([k]); removed++; continue }
@@ -76,7 +76,7 @@ export function clearDemoData() {
 export function hasDemoData() {
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i)
-    if (k?.startsWith('yawmi:') && !k.startsWith('yawmi:core:') && localStorage.getItem(k)?.includes('"demo":true')) return true
+    if (k?.startsWith('rafeqi:') && !k.startsWith('rafeqi:core:') && localStorage.getItem(k)?.includes('"demo":true')) return true
   }
   return false
 }

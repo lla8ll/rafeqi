@@ -28,7 +28,7 @@ describe('errorLog', () => {
 
   it('بيانات تالفة تعيد قائمة فارغة دون كسر', () => {
     const s = fakeStorage()
-    s.setItem('yawmi-error-log', '{تالف')
+    s.setItem('rafeqi-error-log', '{تالف')
     expect(readErrorLog(s)).toEqual([])
   })
 })

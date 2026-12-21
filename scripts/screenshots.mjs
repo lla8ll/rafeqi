@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs'
 const BASE = process.env.BASE || 'http://localhost:4173'
 const OUT = 'previews'
 mkdirSync(OUT, { recursive: true })
-const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] })
+const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] })
 const errors = []
 async function ctx(opts) {
   const c = await browser.newContext({ locale: 'ar-SA', timezoneId: 'Asia/Riyadh', geolocation: { latitude: 24.7136, longitude: 46.6753 }, permissions: ['geolocation', 'microphone', 'notifications'], ...opts })

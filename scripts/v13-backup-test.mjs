@@ -10,7 +10,7 @@ mkdirSync(OUT, { recursive: true })
 let fails = 0
 const ok = (c, m) => { if (!c) { fails++; console.log('✗', m) } else console.log('✓', m) }
 const errors = []
-const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] })
+const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] })
 const ctx = await browser.newContext({ viewport: { width: 414, height: 896 }, deviceScaleFactor: 2, locale: 'ar-SA', timezoneId: 'Asia/Riyadh', acceptDownloads: true })
 const page = await ctx.newPage()
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
@@ -22,16 +22,16 @@ const PW = 'كلمة سرّية طويلة 2026'
 
 await go('/')
 await page.evaluate(async () => {
-  localStorage.setItem('yawmi:core:profile', JSON.stringify({ name: 'اختبار النسخة' }))
+  localStorage.setItem('rafeqi:core:profile', JSON.stringify({ name: 'اختبار النسخة' }))
   await new Promise((res, rej) => {
-    const r = indexedDB.open('yawmi-files'); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => {
+    const r = indexedDB.open('rafeqi-files'); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => {
       const db = r.result; const tx = db.transaction('files', 'readwrite')
       tx.objectStore('files').put(new Blob(['صورة-تجريبية-١٢٣'], { type: 'image/jpeg' }), 'test-blob'); tx.oncomplete = () => { db.close(); res() }; tx.onerror = () => rej(tx.error)
     }; r.onerror = () => rej(r.error)
   })
 })
-const snapKeys = () => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith('yawmi:')).sort().map((k) => [k, localStorage.getItem(k)])))
-const blobText = () => page.evaluate(() => new Promise((res) => { const r = indexedDB.open('yawmi-files'); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => { const g = r.result.transaction('files').objectStore('files').get('test-blob'); g.onsuccess = async () => res(g.result ? await g.result.text() : null) } }))
+const snapKeys = () => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith('rafeqi:')).sort().map((k) => [k, localStorage.getItem(k)])))
+const blobText = () => page.evaluate(() => new Promise((res) => { const r = indexedDB.open('rafeqi-files'); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => { const g = r.result.transaction('files').objectStore('files').get('test-blob'); g.onsuccess = async () => res(g.result ? await g.result.text() : null) } }))
 const before = await snapKeys()
 ok(Object.keys(before).length > 5, `بيانات التطبيق موجودة (${Object.keys(before).length} مفتاحًا)`)
 
@@ -59,25 +59,25 @@ await pwInputs.nth(1).fill(PW)
 const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'تشفير وتنزيل' }).click()])
 const file = join(OUT, dl.suggestedFilename()); await dl.saveAs(file)
 const bytes = readFileSync(file)
-ok(/^rafeqi-backup-\d{4}-\d{2}-\d{2}\.yawmi$/.test(dl.suggestedFilename()), `اسم الملف ${dl.suggestedFilename()}`)
-ok(bytes.subarray(0, 8).toString() === 'YAWMIBK1', 'ترويسة الملف YAWMIBK1')
-ok(!bytes.includes(Buffer.from('اختبار النسخة')) && !bytes.includes(Buffer.from('yawmi:core')), 'الملف لا يحتوي نصًا صريحًا')
+ok(/^rafeqi-backup-\d{4}-\d{2}-\d{2}\.rafeqi$/.test(dl.suggestedFilename()), `اسم الملف ${dl.suggestedFilename()}`)
+ok(bytes.subarray(0, 8).toString() === 'RAFEQIBK', 'ترويسة الملف RAFEQIBK')
+ok(!bytes.includes(Buffer.from('اختبار النسخة')) && !bytes.includes(Buffer.from('rafeqi:core')), 'الملف لا يحتوي نصًا صريحًا')
 await page.waitForTimeout(300)
 ok(await page.getByText('تم تنزيل النسخة الاحتياطية المشفّرة').isVisible(), 'إشعار نجاح التصدير')
 
 // ---- مسح كل شيء ثم استعادة ----
-const wipe = async () => { await page.evaluate(async () => { Object.keys(localStorage).filter((k) => k.startsWith('yawmi:')).forEach((k) => localStorage.removeItem(k)); await new Promise((res) => { const r = indexedDB.open('yawmi-files'); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => { const tx = r.result.transaction('files', 'readwrite'); tx.objectStore('files').clear(); tx.oncomplete = res } }) }); await go('/settings') }
+const wipe = async () => { await page.evaluate(async () => { Object.keys(localStorage).filter((k) => k.startsWith('rafeqi:')).forEach((k) => localStorage.removeItem(k)); await new Promise((res) => { const r = indexedDB.open('rafeqi-files'); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => { const tx = r.result.transaction('files', 'readwrite'); tx.objectStore('files').clear(); tx.oncomplete = res } }) }); await go('/settings') }
 await wipe()
-ok(!('yawmi:core:profile' in await snapKeys()) && (await blobText()) === null, 'تم مسح بيانات المستخدم والملفات قبل الاستعادة')
-const input = page.locator('input[type=file][accept*=".yawmi"]')
+ok(!('rafeqi:core:profile' in await snapKeys()) && (await blobText()) === null, 'تم مسح بيانات المستخدم والملفات قبل الاستعادة')
+const input = page.locator('input[type=file][accept*=".rafeqi"]')
 
 // ملف ليس نسخة
-const junk = join(OUT, 'junk.yawmi'); writeFileSync(junk, 'not a backup file at all')
+const junk = join(OUT, 'junk.rafeqi'); writeFileSync(junk, 'not a backup file at all')
 await input.setInputFiles(junk); await page.waitForTimeout(500)
 ok(await page.getByText('ليس نسخة احتياطية مشفّرة').isVisible(), 'ملف غير صالح → رسالة عربية')
 await page.waitForTimeout(2800)
 // ملف مقطوع
-const trunc = join(OUT, 'trunc.yawmi'); writeFileSync(trunc, bytes.subarray(0, 60))
+const trunc = join(OUT, 'trunc.rafeqi'); writeFileSync(trunc, bytes.subarray(0, 60))
 await input.setInputFiles(trunc); await page.waitForTimeout(500)
 ok(await page.getByText('الملف تالف').isVisible().catch(() => false), 'ملف مقطوع → رسالة «تالف»')
 await page.waitForTimeout(2800)
@@ -110,14 +110,14 @@ ok(same, 'كل مفاتيح localStorage عادت مطابقة تمامًا')
 ok((await blobText()) === 'صورة-تجريبية-١٢٣', 'ملف IndexedDB عاد مطابقًا')
 
 // ---- دمج: يبقي ما على الجهاز ----
-await page.evaluate(() => localStorage.setItem('yawmi:core:extra-local', JSON.stringify({ keep: true })))
+await page.evaluate(() => localStorage.setItem('rafeqi:core:extra-local', JSON.stringify({ keep: true })))
 await input.setInputFiles(file); await page.waitForTimeout(400)
 await page.locator('[role=dialog] input').first().fill(PW)
 await page.getByRole('button', { name: /فكّ التشفير/ }).click()
 await page.getByText('تم فكّ التشفير والتحقق من النسخة').waitFor({ timeout: 15000 })
 await page.getByRole('button', { name: 'دمج النسخة مع بياناتي' }).click(); await page.waitForTimeout(800)
-ok(await page.evaluate(() => localStorage.getItem('yawmi:core:extra-local')) === '{"keep":true}', 'الدمج يُبقي البيانات المحلية الإضافية')
-ok(JSON.parse((await snapKeys())['yawmi:core:profile']).name === 'اختبار النسخة', 'الدمج يستعيد محتوى النسخة')
+ok(await page.evaluate(() => localStorage.getItem('rafeqi:core:extra-local')) === '{"keep":true}', 'الدمج يُبقي البيانات المحلية الإضافية')
+ok(JSON.parse((await snapKeys())['rafeqi:core:profile']).name === 'اختبار النسخة', 'الدمج يستعيد محتوى النسخة')
 await shot('settings-after-restore')
 
 // ---- مطابقة الأعداد + الودجة الضيقة ----

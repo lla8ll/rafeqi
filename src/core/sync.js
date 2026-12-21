@@ -1,5 +1,5 @@
 // طبقة المزامنة السحابية (offline-first):
-// - كل مفتاح في localStorage (yawmi:<module>:<key>) = صف واحد في جدول records (payload jsonb)
+// - كل مفتاح في localStorage (rafeqi:<module>:<key>) = صف واحد في جدول records (payload jsonb)
 // - الصور/الصوت في IndexedDB تُرفع إلى Storage bucket "files" داخل مجلد المستخدم
 // - التعارض: الأحدث (updated_at) يفوز — على الجهاز وفي الخادم (trigger records_lww)
 import { useSyncExternalStore } from 'react'
@@ -9,10 +9,12 @@ import { allModules, clearDemoData } from './modules.js'
 import { tombstoneIds } from './fileTombstones.js'
 import { mergeLists } from './mergeLists.js'
 import { createStore, get as idbGet, set as idbSet, del as idbDel } from 'idb-keyval'
+import { migrateIndexedDb, transformGuestSnapshot, renameAppKey } from './migrateIdentity.js'
 
-const STATE_KEY = 'yawmi-sync:state'
+const STATE_KEY = 'rafeqi-sync:state'
 const PAGE = 500
-const metaStore = createStore('yawmi-sync', 'meta')
+const metaStore = createStore('rafeqi-sync', 'meta')
+const ensureMetaMigrated = () => migrateIndexedDb('yawmi-sync', 'meta', metaStore, transformGuestSnapshot)
 
 // ---------- حالة قابلة للاشتراك (للواجهة) ----------
 let status = { phase: 'idle', lastSyncedAt: null, error: null }
@@ -48,14 +50,16 @@ export function needsFirstSync(userId) { return readState()?.owner !== userId }
 
 // ---------- لقطة بيانات الضيف (تُستعاد عند الخروج) ----------
 export async function saveGuestSnapshot() {
+  await ensureMetaMigrated()
   const data = {}
   for (const k of allAppKeys()) data[k] = localStorage.getItem(k)
   await idbSet('guest-snapshot', { data, blobs: await listBlobKeys(), at: Date.now() }, metaStore)
 }
 async function restoreGuestSnapshot() {
+  await ensureMetaMigrated()
   const snap = await idbGet('guest-snapshot', metaStore)
   for (const k of allAppKeys()) localStorage.removeItem(k)
-  if (snap?.data) for (const [k, v] of Object.entries(snap.data)) localStorage.setItem(k, v)
+  if (snap?.data) for (const [k, v] of Object.entries(snap.data)) localStorage.setItem(renameAppKey(k), v)
   await idbDel('guest-snapshot', metaStore)
   return snap || null
 }
@@ -106,8 +110,8 @@ async function pull(state, { merge = false } = {}) {
             tombstones: deletedMap[fk] || [],
             onConflict: ({ id, loser }) => {
               try {
-                const log = JSON.parse(localStorage.getItem('yawmi-conflicts') || '[]')
-                localStorage.setItem('yawmi-conflicts', JSON.stringify([{ at: new Date().toISOString(), key: fk, id, loser }, ...log].slice(0, 50)))
+                const log = JSON.parse(localStorage.getItem('rafeqi-conflicts') || '[]')
+                localStorage.setItem('rafeqi-conflicts', JSON.stringify([{ at: new Date().toISOString(), key: fk, id, loser }, ...log].slice(0, 50)))
               } catch { /* ignore */ }
             },
           })
@@ -289,6 +293,7 @@ export async function onSignedOut({ keep }) {
     const guestBlobs = new Set(snap?.blobs || [])
     for (const id of Object.keys(state?.files || {})) if (!guestBlobs.has(id)) await deleteBlob(id, { tombstone: false }).catch(() => {})
   } else {
+    await ensureMetaMigrated()
     await idbDel('guest-snapshot', metaStore)
   }
   notifyAll()

@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { encryptBackup, decryptBackup, readBackupHeader, validatePayload, mergeStoredValues, BackupError, MIN_ITERATIONS, backupFileName } from './backup.js'
+import { encryptBackup, decryptBackup, readBackupHeader, validatePayload, normalizePayload, mergeStoredValues, BackupError, MIN_ITERATIONS, backupFileName } from './backup.js'
 
 const FAST = { iterations: MIN_ITERATIONS, appVersion: '1.3.0' } // أقل عدد دورات مسموح لتسريع الاختبار
 const sample = () => ({
-  app: 'yawmi', version: 1, exportedAt: '2026-12-02T10:00:00.000Z',
-  data: { 'yawmi:documents:items': JSON.stringify([{ id: 'a', title: 'جواز السفر' }]), 'yawmi:core:profile': JSON.stringify({ name: 'هيل' }) },
+  app: 'rafeqi', version: 1, exportedAt: '2026-12-02T10:00:00.000Z',
+  data: { 'rafeqi:documents:items': JSON.stringify([{ id: 'a', title: 'جواز السفر' }]), 'rafeqi:core:profile': JSON.stringify({ name: 'هيل' }) },
   files: { 'img-1': 'data:image/jpeg;base64,/9j/4AAQSkZJRg==' },
 })
 const PW = 'جملة سرّية طويلة 123'
@@ -24,7 +24,7 @@ describe('تشفير/فك تشفير النسخة', () => {
   it('الملف لا يحتوي النص الصريح ولا كلمة المرور', async () => {
     const bytes = await encryptBackup(sample(), PW, FAST)
     const text = new TextDecoder('latin1').decode(bytes)
-    expect(text).not.toContain('yawmi:documents')
+    expect(text).not.toContain('rafeqi:documents')
     expect(text).not.toContain('SkZJRg')
     expect(text).not.toContain('هيل')
     expect(Buffer.from(bytes).includes(Buffer.from(PW))).toBe(false)
@@ -104,12 +104,12 @@ describe('التحقق من المحتوى', () => {
   it('يرفض بنى غير صالحة', () => {
     expect(() => validatePayload(null)).toThrow(BackupError)
     expect(() => validatePayload({ app: 'other' })).toThrow(BackupError)
-    expect(() => validatePayload({ app: 'yawmi', data: { 'evil:key': '1' } })).toThrow(BackupError)
-    expect(() => validatePayload({ app: 'yawmi', data: { 'yawmi:a:b': 5 } })).toThrow(BackupError)
-    expect(() => validatePayload({ app: 'yawmi', data: { 'yawmi:a:b': '{bad' } })).toThrow(BackupError)
-    expect(() => validatePayload({ app: 'yawmi', files: { x: 'http://x' } })).toThrow(BackupError)
+    expect(() => validatePayload({ app: 'rafeqi', data: { 'evil:key': '1' } })).toThrow(BackupError)
+    expect(() => validatePayload({ app: 'rafeqi', data: { 'rafeqi:a:b': 5 } })).toThrow(BackupError)
+    expect(() => validatePayload({ app: 'rafeqi', data: { 'rafeqi:a:b': '{bad' } })).toThrow(BackupError)
+    expect(() => validatePayload({ app: 'rafeqi', files: { x: 'http://x' } })).toThrow(BackupError)
   })
-  it('يقبل نسخة بلا ملفات', () => expect(validatePayload({ app: 'yawmi', data: {} })).toMatchObject({ keys: 0, files: 0 }))
+  it('يقبل نسخة بلا ملفات', () => expect(validatePayload({ app: 'rafeqi', data: {} })).toMatchObject({ keys: 0, files: 0 }))
 })
 
 describe('دمج القيم', () => {
@@ -124,4 +124,30 @@ describe('دمج القيم', () => {
   it('قيم أخرى: تفوز النسخة', () => expect(mergeStoredValues(j('x'), j('y'))).toBe(j('y')))
 })
 
-it('اسم الملف', () => expect(backupFileName(new Date(2026, 11, 2))).toBe('rafeqi-backup-2026-12-02.yawmi'))
+it('اسم الملف', () => expect(backupFileName(new Date(2026, 11, 2))).toBe('rafeqi-backup-2026-12-02.rafeqi'))
+
+describe('توافق النسخ القديمة (.yawmi)', () => {
+  it('نسخة قديمة بمفاتيح yawmi تُستعاد بمفاتيح rafeqi', async () => {
+    const old = { app: 'yawmi', version: 1, exportedAt: '2026-12-01T00:00:00.000Z',
+      data: { 'yawmi:core:profile': JSON.stringify({ name: 'هيل' }),
+              'yawmi:core:deletedItems': JSON.stringify({ 'yawmi:agenda:tasks': [{ id: 'x', at: 1 }] }) }, files: {} }
+    const bytes = await encryptBackup(old, PW, FAST)
+    const { payload } = await decryptBackup(bytes, PW)
+    expect(payload.app).toBe('rafeqi')
+    expect(Object.keys(payload.data).sort()).toEqual(['rafeqi:core:deletedItems', 'rafeqi:core:profile'])
+    expect(JSON.parse(payload.data['rafeqi:core:deletedItems'])).toEqual({ 'rafeqi:agenda:tasks': [{ id: 'x', at: 1 }] })
+  })
+  it('ترويسة YAWMIBK1 القديمة مقبولة', async () => {
+    const bytes = await encryptBackup(sample(), PW, FAST)
+    const legacy = new Uint8Array(bytes); legacy.set(new TextEncoder().encode('YAWMIBK1'), 0)
+    expect(readBackupHeader(legacy).format).toBe(1)
+    const { payload } = await decryptBackup(legacy, PW)
+    expect(payload.app).toBe('rafeqi')
+  })
+  it('normalizePayload يدمج المفتاحين القديم والجديد', () => {
+    const out = normalizePayload({ app: 'yawmi', data: {
+      'yawmi:agenda:tasks': JSON.stringify([{ id: 'a' }]),
+      'rafeqi:agenda:tasks': JSON.stringify([{ id: 'b' }]) } })
+    expect(JSON.parse(out.data['rafeqi:agenda:tasks']).map((x) => x.id).sort()).toEqual(['a', 'b'])
+  })
+})

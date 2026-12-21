@@ -4,12 +4,15 @@ import { registerSW } from 'virtual:pwa-register'
 import './index.css'
 import App from './App.jsx'
 import { seedDemoData } from './core/modules.js'
+import { migrateAllIndexedDb } from './core/migrateIdentity.js'
 
 seedDemoData()
+// ترحيل قواعد IndexedDB من الاسم القديم في الخلفية (النسخ قبل الحذف، دون الكتابة فوق موجود)
+migrateAllIndexedDb().catch(() => {})
 // اطلب تخزينًا دائمًا حتى لا يحذف المتصفح بيانات التطبيق عند ضغط المساحة
 navigator.storage?.persist?.().catch(() => {})
 // علامة إصدار مخطط البيانات — أساس أي ترحيل مستقبلي
-try { if (!localStorage.getItem('yawmi:core:schemaVersion')) localStorage.setItem('yawmi:core:schemaVersion', '1') } catch { /* ignore */ }
+try { localStorage.setItem('rafeqi:core:schemaVersion', '2') } catch { /* ignore */ }
 const updateSW = registerSW({
   immediate: true,
   onNeedRefresh() {

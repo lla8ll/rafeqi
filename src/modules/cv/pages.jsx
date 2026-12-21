@@ -153,7 +153,7 @@ export function CvPreview() {
   const [params] = useSearchParams()
   const [lang, setLang] = useState(params.get('lang') || 'ar')
   const appId = params.get('app')
-  const ad = appId ? apps.items.find((a) => a.id === appId)?.jobAd : params.get('tailor') ? sessionStorage.getItem('yawmi:cv:ad') : ''
+  const ad = appId ? apps.items.find((a) => a.id === appId)?.jobAd : params.get('tailor') ? sessionStorage.getItem('rafeqi:cv:ad') : ''
   const result = useMemo(() => (ad ? analyze(cv, ad) : null), [cv, ad])
   const shown = result ? tailor(cv, result.matchedSet) : cv
   const [marks, setMarks] = useState(true)
@@ -178,13 +178,13 @@ export function CvTailor() {
   const nav = useNavigate()
   const [params] = useSearchParams()
   const app = apps.items.find((a) => a.id === params.get('app'))
-  const [ad, setAd] = useState(app?.jobAd || sessionStorage.getItem('yawmi:cv:ad') || '')
+  const [ad, setAd] = useState(app?.jobAd || sessionStorage.getItem('rafeqi:cv:ad') || '')
   const [company, setCompany] = useState(app?.company || '')
   const [role, setRole] = useState(app?.role || '')
   const [toast, setToast] = useState('')
   const [aiBusy, setAiBusy] = useState(false)
   const result = useMemo(() => (ad.trim().length > 20 ? analyze(cv, ad) : null), [cv, ad])
-  useEffect(() => { sessionStorage.setItem('yawmi:cv:ad', ad) }, [ad])
+  useEffect(() => { sessionStorage.setItem('rafeqi:cv:ad', ad) }, [ad])
   const addSkill = (k) => setCv((c) => ({ ...c, skills: { ...c.skills, ar: [c.skills?.ar, k].filter(Boolean).join('، '), en: [c.skills?.en, k].filter(Boolean).join(', ') } }))
   const save = () => {
     if (app) { apps.update(app.id, { jobAd: ad, company, role }); nav(`/cv/preview?app=${app.id}`); return }

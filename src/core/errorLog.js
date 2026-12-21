@@ -1,5 +1,5 @@
 // سجل أخطاء محلي للتشخيص — آخر ٢٠ خطأ، على الجهاز فقط (لا يُزامَن ولا يُرسَل).
-const KEY = 'yawmi-error-log'
+const KEY = 'rafeqi-error-log'
 const MAX = 20
 
 export function readErrorLog(storage = globalThis.localStorage) {

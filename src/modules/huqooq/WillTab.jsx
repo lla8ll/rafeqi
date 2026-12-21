@@ -6,7 +6,7 @@ import { uid } from '../../core/storage.js'
 import { ACCENT, useWill, useLock, hashPin, verifyPin, isOpen, remainingOf, toSAR } from './store.js'
 import { HEIR_TYPES, computeInheritance, estatePlan } from './faraid.js'
 
-const UNLOCK_KEY = 'yawmi:huqooq:unlocked' // sessionStorage — ينتهي بإغلاق التبويب
+const UNLOCK_KEY = 'rafeqi:huqooq:unlocked' // sessionStorage — ينتهي بإغلاق التبويب
 const money = (v) => fmtMoney(v)
 const DECL = 'أُقرّ وأنا بكامل قواي العقلية بأن ما سجّلته في هذا الدفتر من حقوق لي وعليّ صحيح، وأن هذه وصيتي، وأوصي أهلي بتقوى الله وأداء ما عليّ من حقوق قبل قسمة التركة.'
 

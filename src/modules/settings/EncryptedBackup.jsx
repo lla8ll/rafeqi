@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { ShieldCheck, Download, Upload, Eye, EyeOff, Lock, TriangleAlert } from 'lucide-react'
 import { Button, Sheet, Field, Input, Checkbox, cx } from '../../components/ui.jsx'
 import { exportBackup, importBackup } from '../../core/storage.js'
-import { BackupError, MIN_PASSWORD_LENGTH, BACKUP_EXT, backupFileName, encryptBackup, decryptBackup, readBackupHeader } from '../../core/backup.js'
+import { BackupError, MIN_PASSWORD_LENGTH, BACKUP_EXT, LEGACY_BACKUP_EXT, backupFileName, encryptBackup, decryptBackup, readBackupHeader } from '../../core/backup.js'
 import { formatCount } from '../../core/plural.js'
 
 const APP_VERSION = typeof __APP_VERSION__ === 'undefined' ? null : __APP_VERSION__
@@ -28,7 +28,7 @@ function ErrorLine({ text }) {
   return text ? <p role="alert" className="text-sm font-bold text-red-700 bg-red-50 border border-red-100 rounded-xl px-3 py-2 mt-3">{text}</p> : null
 }
 
-/** بطاقة «النسخ الاحتياطي المشفّر»: تصدير واستعادة ملف .yawmi محميّ بكلمة مرور */
+/** بطاقة «النسخ الاحتياطي المشفّر»: تصدير واستعادة ملف .rafeqi محميّ بكلمة مرور (وتُقبل ملفات .yawmi القديمة) */
 export default function EncryptedBackup({ onToast }) {
   const fileRef = useRef()
   // ---- تصدير ----
@@ -62,7 +62,7 @@ export default function EncryptedBackup({ onToast }) {
       const a = document.createElement('a'); a.href = url; a.download = backupFileName(); a.click()
       setTimeout(() => URL.revokeObjectURL(url), 4000)
       setBusy(false); setExpOpen(false); setPw(''); setPw2(''); setShow(false)
-      try { localStorage.setItem('yawmi:core:lastBackupAt', JSON.stringify(Date.now())) } catch { /* ignore */ }
+      try { localStorage.setItem('rafeqi:core:lastBackupAt', JSON.stringify(Date.now())) } catch { /* ignore */ }
       onToast('تم تنزيل النسخة الاحتياطية المشفّرة ✓ — احتفظ بكلمة المرور؛ لا يمكن استرجاعها')
     } catch (e) { setErr(errText(e)); setBusy(false) }
   }
@@ -99,7 +99,7 @@ export default function EncryptedBackup({ onToast }) {
         <Button variant="soft" className="px-2 text-sm whitespace-nowrap" aria-label="تصدير مشفّر" onClick={() => setExpOpen(true)}><Download size={17} />تصدير</Button>
         <Button variant="soft" className="px-2 text-sm whitespace-nowrap" aria-label="استعادة مشفّرة" onClick={() => fileRef.current?.click()}><Upload size={17} />استعادة</Button>
       </div>
-      <input ref={fileRef} type="file" accept={`${BACKUP_EXT},application/octet-stream`} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) pick(f); e.target.value = '' }} />
+      <input ref={fileRef} type="file" accept={`${BACKUP_EXT},${LEGACY_BACKUP_EXT},application/octet-stream`} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) pick(f); e.target.value = '' }} />
 
       <Sheet open={expOpen} onClose={closeExport} title="تصدير نسخة مشفّرة"
         footer={<Button className="w-full" disabled={busy || !pw || !pw2} onClick={doExport}><Lock size={17} />{busy ? 'جارٍ التشفير…' : 'تشفير وتنزيل'}</Button>}>

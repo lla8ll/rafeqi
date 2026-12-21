@@ -33,7 +33,7 @@ describe('mergeLists', () => {
 
 describe('recordDeletedItems', () => {
   it('يسجّل العناصر المحذوفة فقط', () => {
-    const out = recordDeletedItems({}, 'yawmi:agenda:tasks', [{ id: 'a' }, { id: 'b' }], [{ id: 'a' }], 123)
-    expect(out['yawmi:agenda:tasks']).toEqual([{ id: 'b', at: 123 }])
+    const out = recordDeletedItems({}, 'rafeqi:agenda:tasks', [{ id: 'a' }, { id: 'b' }], [{ id: 'a' }], 123)
+    expect(out['rafeqi:agenda:tasks']).toEqual([{ id: 'b', at: 123 }])
   })
 })
