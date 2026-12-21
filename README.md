@@ -14,6 +14,7 @@
 [![الموقع](https://img.shields.io/badge/الموقع-rafeqi.vercel.app-b91c1c?style=for-the-badge)](https://rafeqi.vercel.app)
 [![الإصدار](https://img.shields.io/badge/الإصدار-v1.5.0-92400e?style=for-the-badge)](https://github.com/lla8ll/rafeqi/releases/tag/v1.5.0)
 [![CI](https://github.com/lla8ll/rafeqi/actions/workflows/ci.yml/badge.svg)](https://github.com/lla8ll/rafeqi/actions/workflows/ci.yml)
+[![الترخيص](https://img.shields.io/badge/الترخيص-MIT-166534?style=for-the-badge)](LICENSE)
 
 [جرّب التطبيق](https://rafeqi.vercel.app) ·
 [سياسة الخصوصية](https://rafeqi.vercel.app/privacy.html) ·
@@ -37,6 +38,7 @@
 - [إضافة قسم جديد](#إضافة-قسم-جديد)
 - [أندرويد (TWA)](#أندرويد-twa--google-play)
 - [حدود معروفة](#حدود-معروفة)
+- [الترخيص](#الترخيص)
 
 ## لماذا رفيقي؟
 
@@ -261,7 +263,7 @@ npx vercel --prod   # إنتاج
 
 ## أندرويد (TWA / Google Play)
 
-يُغلَّف الموقع كما هو كـ Trusted Web Activity (الحزمة `com.threebot.rafeqi`، إعداد Bubblewrap في `twa-manifest.json`) فتصل تحديثات الموقع فورًا دون إعادة بناء. البناء بسير عمل `android-twa.yml` اليدوي، وسياسة الخصوصية وملف `/.well-known/assetlinks.json` منشوران. قبل النشر العام يلزم: حساب Play Console واختباره المغلق، ومفتاح توقيع محفوظ بأمان، ووضع بصمة شهادة التوقيع الحقيقية في assetlinks.
+يُغلَّف الموقع كما هو كـ Trusted Web Activity (الحزمة `com.threebot.rafeqi`، إعداد Bubblewrap في `twa-manifest.json`) فتصل تحديثات الموقع فورًا دون إعادة بناء. البناء بسير عمل `android-twa.yml` اليدوي، وسياسة الخصوصية وملف `/.well-known/assetlinks.json` منشوران. بصمة شهادة مفتاح التوقيع الحقيقية مضبوطة في assetlinks. قبل النشر العام يلزم: حساب Play Console واختباره المغلق، وحفظ مفتاح التوقيع وكلمة مروره بأمان مع نسخة احتياطية.
 
 ## حدود معروفة
 
@@ -271,6 +273,10 @@ npx vercel --prod   # إنتاج
 - **الرابط السحري على الآيفون** يفتح في Safari لا التطبيق المثبّت؛ الأفضل كلمة المرور داخل التطبيق.
 - مواقيت الصلاة حسابية وقد تختلف دقيقة أو دقيقتين عن تقويم أم القرى الرسمي، وحاسبة المواريث إرشادية فقط، وقفل الوصية واجهة محلية لا يشفّر البيانات المتزامنة.
 - قيد التطوير: قراءة الصور بالذكاء الاصطناعي، فتح الوصية للوصي عن بُعد، المصحف والتلاوات.
+
+## الترخيص
+
+هذا المشروع مرخّص بترخيص [MIT](LICENSE) © 2026 عبدالله عياش (3bot).
 
 ---
 
