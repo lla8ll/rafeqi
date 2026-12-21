@@ -159,7 +159,7 @@ export function PlaceDetailPage() {
         {p.status === 'wish'
           ? <Button variant="ember" onClick={() => update(p.id, { status: 'visited', visitedAt: new Date().toISOString() })}><CheckCircle2 size={17} />زرته</Button>
           : <Button variant="soft" onClick={() => update(p.id, { status: 'wish' })}><Heart size={17} />أريد العودة</Button>}
-        {p.link && <a href={p.link} target="_blank" rel="noreferrer" className="col-span-2"><Button variant="outline" className="w-full"><ExternalLink size={16} />فتح في {linkSource(p.link)?.label} {linkSource(p.link)?.emoji}</Button></a>}
+        {p.link && /^https?:\/\//i.test(p.link) && <a href={p.link} target="_blank" rel="noreferrer" className="col-span-2"><Button variant="outline" className="w-full"><ExternalLink size={16} />فتح في {linkSource(p.link)?.label} {linkSource(p.link)?.emoji}</Button></a>}
       </div>
       <div className="mt-6 flex justify-center"><DeleteButton label="حذف المكان" onConfirm={() => { if (p.photoId) deleteBlob(p.photoId); remove(p.id); nav('/places') }} /></div>
       <PlaceForm open={edit} onClose={() => setEdit(false)} initial={p} onSave={(v) => update(p.id, v)} />

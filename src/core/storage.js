@@ -1,6 +1,6 @@
 // طبقة التخزين المحلي: localStorage للبيانات الصغيرة (JSON) و IndexedDB للملفات (صور، صوت)
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
-import { mergeStoredValues } from './backup.js'
+import { mergeStoredValues, validatePayload } from './backup.js'
 import { quarantineRaw } from './quarantine.js'
 import { addTombstone } from './fileTombstones.js'
 import { recordDeletedItems } from './mergeLists.js'
@@ -171,9 +171,14 @@ export function useBlobUrl(id) {
 }
 
 /** يصغّر صورة قبل التخزين (أقصى بُعد 1280px، JPEG) */
+export const MAX_IMAGE_BYTES = 15 * 1024 * 1024
+const SAFE_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/heic', 'image/heif', 'image/avif']
 export async function compressImage(file, max = 1280, quality = 0.82) {
+  if (!file || !SAFE_IMAGE_TYPES.includes(file.type) || file.size > MAX_IMAGE_BYTES) {
+    throw new Error('صورة غير مدعومة أو أكبر من 15MB')
+  }
   const bmp = await createImageBitmap(file).catch(() => null)
-  if (!bmp) return file
+  if (!bmp) return file // HEIC ونحوه: نوع معروف وحجم مقيد أعلاه
   const scale = Math.min(1, max / Math.max(bmp.width, bmp.height))
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(bmp.width * scale)
@@ -202,7 +207,7 @@ export async function exportBackup() {
  * mode = 'replace': يستبدل كل بيانات التطبيق وملفاته بمحتوى النسخة.
  */
 export async function importBackup(obj, { mode = 'merge' } = {}) {
-  if (!obj || (obj.app !== 'rafeqi' && obj.app !== 'yawmi')) throw new Error('ملف غير صالح')
+  validatePayload(obj) // يرفض غير data: والملفات/البيانات فوق الحدود قبل أي كتابة
   // نسخ قديمة بمفاتيح yawmi: تُعاد تسميتها، وعند التكرار تُدمج القيمتان
   const byKey = new Map()
   for (const [k, v] of Object.entries(obj.data || {})) {

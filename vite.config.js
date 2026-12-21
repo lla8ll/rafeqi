@@ -8,7 +8,7 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
-  test: { environment: 'node', include: ['src/**/*.test.js'] },
+  test: { environment: 'node', include: ['src/**/*.test.js', 'api/**/*.test.js'] },
   build: {
     chunkSizeWarningLimit: 800,
     rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'supabase', test: /node_modules[\\/]@supabase/ }, { name: 'leaflet', test: /node_modules[\\/](leaflet|react-leaflet)/ }, { name: 'adhkar', test: /sakina[\\/]adhkar/ }] } } },

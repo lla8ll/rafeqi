@@ -12,3 +12,7 @@ dev-dist
 *.jks
 *.p12
 *.pfx
+*.pem
+*.key
+*.der
+*.p8
