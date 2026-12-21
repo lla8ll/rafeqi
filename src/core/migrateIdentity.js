@@ -1,9 +1,10 @@
-// ترحيل معرّفات الهوية القديمة («يومي/Yawmi») إلى «رفيقي/Rafeqi» دون فقدان بيانات.
+// ترحيل معرّفات الهوية السابقة إلى «رفيقي/Rafiqi» دون فقدان بيانات.
 // يعمل عند كل إقلاع وهو عديم الأثر بعد اكتماله (idempotent):
 //  - مفاتيح localStorage/sessionStorage تُنسخ للمفتاح الجديد ثم يُحذف القديم بعد التحقق.
 //  - عند وجود الجديد والقديم معًا يفوز الجديد، عدا خرائط الشواهد/الأوقات/حالة المزامنة فتُدمج.
 //  - قواعد IndexedDB القديمة تُنسخ للقاعدة الجديدة (دون الكتابة فوق موجود) ثم تُحذف.
-import { get as idbGet, set as idbSet, createStore } from 'idb-keyval'
+import { quarantineRaw } from './quarantine.js'
+import { get as idbGet, update as idbUpdate, createStore } from 'idb-keyval'
 
 export const APP_PREFIX = 'rafeqi:'
 export const LEGACY_APP_PREFIX = 'yawmi:'
@@ -116,8 +117,13 @@ function migrateStorage(storage) {
       if (legacyRaw == null) continue
       const currentRaw = storage.getItem(newKey)
       const next = currentRaw == null ? transformValue(newKey, legacyRaw) : mergeValues(newKey, legacyRaw, currentRaw)
+      // احتفظ بالقيمة المتعارضة خارج المزامنة، ولا تنسخ رموز الدخول إلى الحجر.
+      if (k.startsWith(LEGACY_APP_PREFIX) && currentRaw != null && next !== transformValue(newKey, legacyRaw)) {
+        const copy = quarantineRaw(storage, newKey, legacyRaw)
+        if (!copy || storage.getItem(copy) !== legacyRaw) continue
+      }
       if (next !== currentRaw) storage.setItem(newKey, next)
-      if (storage.getItem(newKey) === next) { storage.removeItem(k); moved++ }
+      if (storage.getItem(newKey) === next && storage.getItem(k) === legacyRaw) { storage.removeItem(k); moved++ }
     } catch { /* امتلاء/حظر التخزين: يبقى القديم ويُعاد المحاولة عند الإقلاع التالي */ }
   }
   return moved
@@ -136,10 +142,13 @@ function readLegacyDb(name, storeName) {
   return new Promise((resolve) => {
     let req
     try { req = indexedDB.open(name) } catch { resolve(null); return }
+    req.onupgradeneeded = () => req.transaction.abort() // لا تُنشئ قاعدة قديمة فارغة
     req.onerror = () => resolve(null)
     req.onsuccess = () => {
       const db = req.result
-      if (!db.objectStoreNames.contains(storeName)) { db.close(); resolve([]); return }
+      if (db.objectStoreNames.length !== 1 || !db.objectStoreNames.contains(storeName)) {
+        db.close(); resolve(null); return
+      }
       try {
         const tx = db.transaction(storeName, 'readonly')
         const store = tx.objectStore(storeName)
@@ -182,9 +191,28 @@ export function migrateIndexedDb(legacyName, storeName, newStore, transform) {
         }
         const entries = await readLegacyDb(legacyName, storeName)
         if (!entries) return // تعذّرت القراءة: لا نحذف شيئًا
+        const recovery = createStore('rafeqi-recovery', 'legacy')
         for (const [k, v] of entries) {
-          const existing = await idbGet(k, newStore)
-          if (existing === undefined) await idbSet(k, transform ? transform(k, v) : v, newStore)
+          const value = transform ? transform(k, v) : v
+          let collision = false
+          await idbUpdate(k, (current) => {
+            collision = current !== undefined
+            return collision ? current : value
+          }, newStore)
+          // لا تخلط الملفات المتعارضة بملفات الحساب أو قائمة الرفع.
+          const target = collision ? recovery : newStore
+          const key = collision ? [legacyName, k] : k
+          if (collision) await idbUpdate(key, (current) => current ?? v, target)
+          const saved = await idbGet(key, target)
+          const expected = collision ? v : value
+          if (expected instanceof Blob) {
+            if (!(saved instanceof Blob) || saved.size !== expected.size || saved.type !== expected.type) return
+            if (collision) {
+              const bytes = new Uint8Array(await saved.arrayBuffer())
+              const source = new Uint8Array(await expected.arrayBuffer())
+              if (!source.every((byte, i) => bytes[i] === byte)) return
+            }
+          } else if (saved === undefined || JSON.stringify(saved) !== JSON.stringify(expected)) return
         }
         await deleteDb(legacyName)
       } catch { /* يبقى القديم ويُعاد المحاولة عند الإقلاع التالي */ }
