@@ -31,7 +31,7 @@ function DataHealth({ onToast }) {
   const downloadQuarantine = () => {
     const data = Object.fromEntries(quarantined.map((q) => [q.storageKey, localStorage.getItem(q.storageKey)]))
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
-    const a = document.createElement('a'); a.href = url; a.download = 'yawmi-quarantine.json'; a.click()
+    const a = document.createElement('a'); a.href = url; a.download = 'rafeqi-quarantine.json'; a.click()
     setTimeout(() => URL.revokeObjectURL(url), 2000)
   }
   return (
@@ -62,7 +62,7 @@ export default function SettingsPage() {
   const doExport = async () => {
     const data = await exportBackup()
     const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }))
-    const a = document.createElement('a'); a.href = url; a.download = `yawmi-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click()
+    const a = document.createElement('a'); a.href = url; a.download = `rafeqi-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click()
     setTimeout(() => URL.revokeObjectURL(url), 2000)
     setToast('تم تنزيل النسخة الاحتياطية ✓')
   }

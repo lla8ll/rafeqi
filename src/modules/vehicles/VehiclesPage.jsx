@@ -245,7 +245,7 @@ function ServiceTab({ v, vs, services }) {
   const [sub, setSub] = useState('table')
   const rows = tasksFor(v).map((t) => ({ t, s: taskStatus(v, t, services.items) }))
   const history = services.items.filter((s) => s.vehicleId === v.id).sort((a, b) => (b.date || '').localeCompare(a.date || ''))
-  const ics = () => downloadIcs(`yawmi-${v.id.slice(0, 6)}-service`, rows.filter((x) => x.s.dueDate).map(({ t, s }) => ({ uid: `veh-${v.id}-${t.id}`, allDay: true, start: s.dueDate, title: `${v.name}: ${t.label}`, description: s.kmLeft != null ? `أو عند ${km((v.odometer || 0) + s.kmLeft)}` : '', alarmsMinutes: [7 * 1440 - 540] })))
+  const ics = () => downloadIcs(`rafeqi-${v.id.slice(0, 6)}-service`, rows.filter((x) => x.s.dueDate).map(({ t, s }) => ({ uid: `veh-${v.id}-${t.id}`, allDay: true, start: s.dueDate, title: `${v.name}: ${t.label}`, description: s.kmLeft != null ? `أو عند ${km((v.odometer || 0) + s.kmLeft)}` : '', alarmsMinutes: [7 * 1440 - 540] })))
   return (
     <div>
       <Tabs value={sub} onChange={setSub} tabs={[{ id: 'table', label: 'الجدول' }, { id: 'history', label: 'السجل والقطع', count: history.length }]} />
@@ -351,7 +351,7 @@ function PapersTab({ v, papers }) {
   const types = PAPERS[v.type]
   const [f, setF] = useState({ type: types[0].id, expiry: todayISO(), calendar: 'hijri', number: '' })
   const mine = papers.items.filter((p) => p.vehicleId === v.id).sort((a, b) => (a.expiry || '').localeCompare(b.expiry || ''))
-  const ics = () => downloadIcs(`yawmi-${v.id.slice(0, 6)}-papers`, mine.filter((p) => p.expiry).map((p) => ({ uid: `vpaper-${p.id}`, allDay: true, start: p.expiry, title: `انتهاء ${types.find((t) => t.id === p.type)?.label}: ${v.name}`, description: formatHijri(p.expiry), alarmsMinutes: [30 * 1440 - 540, 7 * 1440 - 540] })))
+  const ics = () => downloadIcs(`rafeqi-${v.id.slice(0, 6)}-papers`, mine.filter((p) => p.expiry).map((p) => ({ uid: `vpaper-${p.id}`, allDay: true, start: p.expiry, title: `انتهاء ${types.find((t) => t.id === p.type)?.label}: ${v.name}`, description: formatHijri(p.expiry), alarmsMinutes: [30 * 1440 - 540, 7 * 1440 - 540] })))
   return (
     <div>
       <div className="space-y-2">

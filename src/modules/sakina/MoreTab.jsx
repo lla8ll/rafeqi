@@ -104,7 +104,7 @@ function Zakat() {
         <p className="font-extrabold mb-2">موعد الحول</p>
         <DualDateInput value={z.hawlDate || todayISO()} onChange={(v) => setZ({ ...z, hawlDate: v })} calendar={cal} onCalendarChange={setCal} />
         {left != null && <p className="text-sm mt-2">{left >= 0 ? `باقي ${formatCount(left, 'day')} على الحول (${formatHijri(z.hawlDate)})` : `مضى الحول منذ ${formatCount(-left, 'day', { oblique: true })}`}</p>}
-        {z.hawlDate && <Button size="sm" variant="soft" className="mt-2" onClick={() => downloadIcs('yawmi-zakat', [{ uid: `zakat-${z.hawlDate}`, allDay: true, start: z.hawlDate, title: 'موعد حول الزكاة', description: formatHijri(z.hawlDate), alarmsMinutes: [7 * 1440 - 540, 1440 - 540] }])}><CalendarPlus size={15} />أضف تذكيرًا للتقويم</Button>}
+        {z.hawlDate && <Button size="sm" variant="soft" className="mt-2" onClick={() => downloadIcs('rafeqi-zakat', [{ uid: `zakat-${z.hawlDate}`, allDay: true, start: z.hawlDate, title: 'موعد حول الزكاة', description: formatHijri(z.hawlDate), alarmsMinutes: [7 * 1440 - 540, 1440 - 540] }])}><CalendarPlus size={15} />أضف تذكيرًا للتقويم</Button>}
       </Card>
       <div className="grid grid-cols-2 gap-x-2">
         {f2('cash', 'النقد والأرصدة')}{f2('gold', 'قيمة الذهب (للادخار)')}{f2('silver', 'قيمة الفضة')}{f2('trade', 'عروض التجارة')}
@@ -125,12 +125,12 @@ function Qibla() {
   const deg = qibla(loc)
   const [heading, setHeading] = useState(null)
   const [err, setErr] = useState('')
-  useEffect(() => () => window.removeEventListener('deviceorientation', window.__yawmiOri || (() => {})), [])
+  useEffect(() => () => window.removeEventListener('deviceorientation', window.__rafeqiOri || (() => {})), [])
   const start = async () => {
     try {
       if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) { const r = await DeviceOrientationEvent.requestPermission(); if (r !== 'granted') { setErr('لم يُسمح بالبوصلة'); return } }
       const h = (e) => { const v = e.webkitCompassHeading ?? (e.alpha != null ? 360 - e.alpha : null); if (v != null) setHeading(v) }
-      window.__yawmiOri = h
+      window.__rafeqiOri = h
       window.addEventListener('deviceorientation', h)
     } catch { setErr('البوصلة غير مدعومة في هذا الجهاز') }
   }

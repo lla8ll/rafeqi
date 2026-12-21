@@ -55,7 +55,7 @@ export function writeJSON(ns, key, value) {
   } catch {
     // امتلاء التخزين غالبًا: ننبّه المستخدم بدل الفشل الصامت أو كسر الشاشة
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('yawmi:storage-error', {
+      window.dispatchEvent(new CustomEvent('rafeqi:storage-error', {
         detail: 'مساحة التخزين ممتلئة — لم يُحفظ التعديل الأخير. صدّر نسخة احتياطية من الإعدادات ثم احذف بعض الصور.',
       }))
     }

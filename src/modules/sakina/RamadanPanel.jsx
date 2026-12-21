@@ -39,7 +39,7 @@ export default function RamadanPanel() {
   const stats = ramadanStats(data, st, log)
   const exportIcs = () => {
     const ev = ramadanIcsEvents(st, (d) => timesOn(loc, d))
-    downloadIcs('yawmi-ramadan', ev); setToast(`تم تصدير مواعيد الإمساك والإفطار لشهر رمضان (حسب ${loc.label})`)
+    downloadIcs('rafeqi-ramadan', ev); setToast(`تم تصدير مواعيد الإمساك والإفطار لشهر رمضان (حسب ${loc.label})`)
   }
 
   if (st.phase === 'before') {

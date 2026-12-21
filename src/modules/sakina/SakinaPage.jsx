@@ -209,7 +209,7 @@ function FastingTab() {
   const days = Array.from({ length: mode === 'week' ? 7 : 30 }, (_, i) => fastingInfo(addDays(start, i)))
   const exportIcs = () => {
     const ev = upcomingFasts(today, 120).map((d) => ({ uid: `fast-${d.iso}`, allDay: true, start: d.iso, title: d.tags.map((t) => FAST_TYPES[t].label).join(' + '), description: `${d.hLabel} — ${d.tags.map((t) => FAST_TYPES[t].source).join(' | ')}`, alarmsMinutes: [240] }))
-    downloadIcs('yawmi-fasting', ev); setToast(`تم تصدير ${formatCount(ev.length, 'day', { oblique: true })} إلى التقويم (تذكير ٨ مساءً الليلة السابقة)`)
+    downloadIcs('rafeqi-fasting', ev); setToast(`تم تصدير ${formatCount(ev.length, 'day', { oblique: true })} إلى التقويم (تذكير ٨ مساءً الليلة السابقة)`)
   }
   const WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
   return (

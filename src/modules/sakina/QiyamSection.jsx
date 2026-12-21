@@ -43,7 +43,7 @@ export default function QiyamSection() {
   const label = n.tonight ? 'قمتُ الليلة' : 'قمتُ الليلة الماضية'
   const status = n.phase === 'in' ? `الثلث الأخير الآن — ينتهي بالفجر بعد ${fmtCountdown(n.end - now)}` : n.phase === 'before' ? `يبدأ الثلث الأخير بعد ${fmtCountdown(n.lastThirdStart - now)}` : 'انتهت الليلة بأذان الفجر'
   const exportIcs = () => {
-    downloadIcs('yawmi-qiyam', qiyamIcsEvents(n.tonight ? n.key : addDays(todayISO(), 1), 14, timesFor))
+    downloadIcs('rafeqi-qiyam', qiyamIcsEvents(n.tonight ? n.key : addDays(todayISO(), 1), 14, timesFor))
     setToast(`تم تصدير تذكير الثلث الأخير لـ ${formatCount(14, 'night', { oblique: true })} قادمة (حسب ${loc.label})`)
   }
   const toggleRemind = async (v) => {

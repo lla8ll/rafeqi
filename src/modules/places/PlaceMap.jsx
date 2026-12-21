@@ -11,14 +11,14 @@ export function pinIcon(status, emoji = '') {
   const key = `${status}:${emoji}`
   if (!iconCache.has(key)) {
     iconCache.set(key, L.divIcon({
-      className: 'yawmi-pin',
+      className: 'rafeqi-pin',
       html: `<div class="pin" style="background:${COLORS[status] || COLORS.visited}"><span>${emoji}</span></div>`,
       iconSize: [30, 30], iconAnchor: [15, 30],
     }))
   }
   return iconCache.get(key)
 }
-const meIcon = L.divIcon({ className: '', html: '<div class="yawmi-me"></div>', iconSize: [18, 18], iconAnchor: [9, 9] })
+const meIcon = L.divIcon({ className: '', html: '<div class="rafeqi-me"></div>', iconSize: [18, 18], iconAnchor: [9, 9] })
 
 function Fit({ points, me }) {
   const map = useMap()

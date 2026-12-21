@@ -35,15 +35,15 @@ export default function App() {
     const onUpdate = (e) => setUpdateReady(() => e.detail)
     const onOn = () => setOnline(true)
     const onOff = () => setOnline(false)
-    window.addEventListener('yawmi:update-available', onUpdate)
+    window.addEventListener('rafeqi:update-available', onUpdate)
     window.addEventListener('online', onOn)
     window.addEventListener('offline', onOff)
-    return () => { window.removeEventListener('yawmi:update-available', onUpdate); window.removeEventListener('online', onOn); window.removeEventListener('offline', onOff) }
+    return () => { window.removeEventListener('rafeqi:update-available', onUpdate); window.removeEventListener('online', onOn); window.removeEventListener('offline', onOff) }
   }, [])
   useEffect(() => {
     const onError = (e) => setStorageError(e.detail || 'تعذّر الحفظ على الجهاز')
-    window.addEventListener('yawmi:storage-error', onError)
-    return () => window.removeEventListener('yawmi:storage-error', onError)
+    window.addEventListener('rafeqi:storage-error', onError)
+    return () => window.removeEventListener('rafeqi:storage-error', onError)
   }, [])
   return (
     <AuthProvider>

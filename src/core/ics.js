@@ -8,7 +8,7 @@ const esc = (s = '') => String(s).replace(/[\\,;]/g, (m) => `\\${m}`).replace(/\
  * events: [{ uid, title, description, location, start: Date|'YYYY-MM-DD', end?, allDay?, alarmsMinutes?: number[] }]
  */
 export function buildIcs(events) {
-  const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Yawmi//AR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH']
+  const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rafeqi//AR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH']
   for (const e of events) {
     out.push('BEGIN:VEVENT', `UID:${e.uid}@yawmi`, `DTSTAMP:${utc(new Date())}`)
     if (e.allDay) {

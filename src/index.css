@@ -65,14 +65,14 @@ input, textarea, select { font-size: 16px; }
 /* Leaflet */
 .leaflet-container { font-family: var(--font-sans); background: #f1e9df; }
 .leaflet-control-attribution { font-size: 10px; }
-.yawmi-pin { background: none; border: none; }
-.yawmi-pin .pin {
+.rafeqi-pin { background: none; border: none; }
+.rafeqi-pin .pin {
   width: 30px; height: 30px; border-radius: 50% 50% 50% 0;
   transform: rotate(-45deg); display: grid; place-items: center;
   box-shadow: 0 3px 8px rgb(0 0 0 / .25); border: 2px solid #fff;
 }
-.yawmi-pin .pin span { transform: rotate(45deg); color: #fff; font-size: 13px; font-weight: 800; }
-.yawmi-me { width: 18px; height: 18px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 6px rgb(37 99 235 / .25); }
+.rafeqi-pin .pin span { transform: rotate(45deg); color: #fff; font-size: 13px; font-weight: 800; }
+.rafeqi-me { width: 18px; height: 18px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 6px rgb(37 99 235 / .25); }
 
 @keyframes pulse-rec { 0%,100% { box-shadow: 0 0 0 0 rgb(168 52 69 / .5);} 50% { box-shadow: 0 0 0 18px rgb(168 52 69 / 0);} }
 .rec-pulse { animation: pulse-rec 1.4s infinite; }

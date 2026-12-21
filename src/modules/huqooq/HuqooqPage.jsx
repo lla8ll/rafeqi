@@ -95,7 +95,7 @@ function EntryDetail({ e, person, onClose, entries }) {
   const ics = () => {
     const ev = (sch.length ? sch.filter((s) => !s.paid).map((s) => ({ uid: `hq-${e.id}-${s.n}`, start: s.due, label: `القسط ${s.n}`, amount: s.amount })) : e.due ? [{ uid: `hq-${e.id}`, start: e.due, label: 'موعد السداد', amount: rem }] : [])
       .map((x) => ({ uid: x.uid, allDay: true, start: x.start, title: `${e.dir === 'lend' ? 'لك عند' : 'عليك لـ'} ${person?.name || ''}: ${x.label}`, description: x.amount ? money(x.amount, e.currency) : e.note, alarmsMinutes: [1440 - 540, -540] }))
-    if (ev.length) downloadIcs(`yawmi-dues-${e.id.slice(0, 6)}`, ev)
+    if (ev.length) downloadIcs(`rafeqi-dues-${e.id.slice(0, 6)}`, ev)
   }
   return (
     <Sheet open onClose={onClose} title={`${kindOf(e.kind).emoji} ${kindOf(e.kind).label} — ${person?.name || ''}`}>

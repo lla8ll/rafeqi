@@ -220,8 +220,8 @@
 </div>
 
 ```bash
-git clone https://github.com/lla8ll/yawmi.git
-cd yawmi
+git clone https://github.com/lla8ll/rafeqi.git
+cd rafeqi
 npm install
 npm run dev       # خادم التطوير
 npm run build     # بناء نسخة الإنتاج في dist/

@@ -14,7 +14,7 @@ const updateSW = registerSW({
   immediate: true,
   onNeedRefresh() {
     // لا تحديث مفاجئ أثناء الإدخال: نعرض شريطًا والمستخدم يختار وقت التحديث
-    window.dispatchEvent(new CustomEvent('yawmi:update-available', { detail: () => updateSW(true) }))
+    window.dispatchEvent(new CustomEvent('rafeqi:update-available', { detail: () => updateSW(true) }))
   },
 })
 

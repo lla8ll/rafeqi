@@ -1,6 +1,6 @@
 // v1.4 — اختبار طرفي (جوال) للميزات التي فُعِّلت بلا مفاتيح: أسعار الصرف، استيراد جهات الاتصال، الأذكار (إملاء/ملف)،
 // وضع رمضان، قيام الليل، الصحة، دليل لمبات الطبلون وأكواد OBD.
-// BASE=http://127.0.0.1:4173 OUT=/workspace/yawmi-previews node scripts/v14-keyless-test.mjs
+// BASE=http://127.0.0.1:4173 OUT=/workspace/rafeqi-previews node scripts/v14-keyless-test.mjs
 import { chromium } from 'playwright'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
