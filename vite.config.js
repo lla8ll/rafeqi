@@ -43,7 +43,7 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/privacy\.html$/, /^\/\.well-known\//],
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/[abc]?\.?tile\.openstreetmap\.org\/.*/,
+            urlPattern: /^https:\/\/tile\.openstreetmap\.org\/.*/,
             handler: 'CacheFirst',
             options: {
               cacheName: 'osm-tiles',

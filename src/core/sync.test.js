@@ -1,0 +1,69 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { onSignedOut, startFirstSync, syncNow, stopAutoSync } from './sync.js'
+
+const env = vi.hoisted(() => ({
+  local: new Map(), meta: new Map(), files: new Set(), upload: vi.fn(), pull: vi.fn(), write: vi.fn(),
+}))
+
+vi.mock('./supabase.js', () => ({
+  cloudEnabled: true,
+  supabase: {
+    from: () => ({
+      select() { return this }, order() { return this }, limit: () => env.pull(), upsert: env.write,
+    }),
+    storage: { from: () => ({ list: async () => ({ data: [] }), upload: env.upload }) },
+  },
+}))
+vi.mock('idb-keyval', () => ({
+  createStore: () => ({}), get: async (k) => env.meta.get(k),
+  set: async (k, v) => env.meta.set(k, v), del: async (k) => env.meta.delete(k),
+}))
+vi.mock('./modules.js', () => ({ allModules: [], clearDemoData: vi.fn() }))
+vi.mock('./storage.js', () => ({
+  PREFIX_APP: 'rafeqi:', allAppKeys: () => [...env.local.keys()].filter((k) => k.startsWith('rafeqi:')),
+  readMtimes: () => ({}), touchKeys: vi.fn(), notifyAll: vi.fn(), listBlobKeys: async () => [...env.files],
+  loadBlob: async () => new Blob(['sample']), deleteBlob: async (k) => env.files.delete(k),
+}))
+
+beforeEach(() => {
+  env.local.clear(); env.meta.clear(); env.files.clear()
+  env.local.set('rafeqi:agenda:tasks', '["guest"]')
+  env.files.add('guest-audio')
+  env.pull.mockResolvedValue({ data: [] })
+  env.upload.mockResolvedValue({})
+  env.write.mockResolvedValue({})
+  vi.stubGlobal('localStorage', {
+    getItem: (k) => env.local.get(k) ?? null, setItem: (k, v) => env.local.set(k, v),
+    removeItem: (k) => env.local.delete(k),
+  })
+})
+afterEach(() => { stopAutoSync(); vi.clearAllMocks(); vi.unstubAllGlobals() })
+
+it('يعزل ملفات الضيف مع خيار الحساب فقط ويستعيدها عند الخروج', async () => {
+  await startFirstSync({ id: 'account' }, 'cloud')
+  expect(env.upload).not.toHaveBeenCalled()
+  expect(JSON.stringify(env.write.mock.calls)).not.toContain('guest')
+  env.files.add('new-photo')
+  await syncNow()
+  expect(env.upload.mock.calls.map(([path]) => path)).toEqual(['account/new-photo'])
+  await onSignedOut({ keep: false })
+  expect(env.local.get('rafeqi:agenda:tasks')).toBe('["guest"]')
+  expect([...env.files]).toEqual(['guest-audio'])
+})
+
+it('يرفع الملفات عند اختيار الدمج صراحةً', async () => {
+  await startFirstSync({ id: 'account' }, 'upload')
+  expect(env.upload.mock.calls.map(([path]) => path)).toEqual(['account/guest-audio'])
+})
+
+it('لا يكتب نتيجة سحب متأخرة بعد الخروج', async () => {
+  await startFirstSync({ id: 'account' }, 'cloud')
+  const pending = Promise.withResolvers()
+  env.pull.mockReturnValueOnce(pending.promise)
+  const sync = syncNow()
+  await onSignedOut({ keep: false })
+  pending.resolve({ data: [{ module: 'agenda', key: 'tasks', payload: ['remote'], updated_at: new Date().toISOString() }] })
+  await sync
+  expect(env.local.get('rafeqi:agenda:tasks')).toBe('["guest"]')
+  expect(env.local.has('rafeqi-sync:state')).toBe(false)
+})

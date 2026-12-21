@@ -34,6 +34,8 @@ await page.evaluate(async () => {
     }
     r.onerror = () => rej(r.error)
   })
+  await put('rafeqi-files', 'files', 'collision', new Blob(['current']))
+  await put('yawmi-files', 'files', 'collision', new Blob(['original']))
   await put('yawmi-files', 'files', 'legacy-blob', new Blob(['صورة-قديمة'], { type: 'text/plain' }))
   await put('yawmi-sync', 'meta', 'guest-snapshot', { data: { 'yawmi:core:profile': '{"name":"ضيف"}' }, blobs: [], at: 1 })
 })
@@ -64,6 +66,8 @@ const state = await page.evaluate(async () => {
     mtime: localStorage.getItem('rafeqi-sync:mtime'),
     sessionAd: sessionStorage.getItem('rafeqi:cv:ad'),
     dbs,
+    current: await readDb('rafeqi-files', 'files', 'collision'),
+    original: await readDb('rafeqi-recovery', 'legacy', ['yawmi-files', 'collision']),
     blob: await readDb('rafeqi-files', 'files', 'legacy-blob'),
     guest: await readDb('rafeqi-sync', 'meta', 'guest-snapshot'),
   }
@@ -75,6 +79,7 @@ ok(state.auth?.includes('legacy-token'), 'جلسة الدخول رُحّلت (ل
 ok(state.mtime?.includes('rafeqi:agenda:tasks'), 'أوقات التعديل أعيدت تسميتها داخليًا')
 ok(state.sessionAd === 'إعلان قديم', 'بيانات الجلسة رُحّلت')
 ok(!state.keys.some((k) => k.startsWith('yawmi')), `لا مفاتيح قديمة متبقية (${state.keys.filter((k) => k.startsWith('yawmi')).join(',')})`)
+ok(state.current === 'current' && state.original === 'original', 'حفظ نسختي الملف المتعارض دون تبديل')
 ok(state.blob === 'صورة-قديمة', 'ملف IndexedDB رُحّل لقاعدة rafeqi-files')
 ok(state.guest?.data && 'rafeqi:core:profile' in state.guest.data, 'لقطة الضيف رُحّلت بمفاتيح جديدة')
 ok(!state.dbs.includes('yawmi-files') && !state.dbs.includes('yawmi-sync'), `القواعد القديمة حُذفت (${state.dbs.join(',')})`)

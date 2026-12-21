@@ -57,7 +57,10 @@ export function parseMapLink(text = '') {
   const pats = [/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/, /@(-?\d+\.\d+),\s*(-?\d+\.\d+)/, /[?&](?:q|ll|daddr|query)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/, /mlat=(-?\d+\.\d+).*mlon=(-?\d+\.\d+)/, /(-?\d{1,2}\.\d{3,}),\s*(-?\d{1,3}\.\d{3,})/]
   for (const p of pats) {
     const m = text.match(p)
-    if (m) return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) }
+    if (m) {
+      const lat = Number(m[1]), lng = Number(m[2])
+      return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null
+    }
   }
   return null
 }

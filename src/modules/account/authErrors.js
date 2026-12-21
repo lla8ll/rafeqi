@@ -5,8 +5,8 @@ export function arError(e) {
   const map = {
     invalid_credentials: 'الإيميل أو كلمة المرور غير صحيحة',
     email_not_confirmed: 'لازم تأكد إيميلك أول — افتح الرابط اللي وصلك',
-    user_already_exists: 'هذا الإيميل مسجّل من قبل — جرّب تسجيل الدخول',
-    email_exists: 'هذا الإيميل مسجّل من قبل — جرّب تسجيل الدخول',
+    user_already_exists: 'تعذّر إكمال التسجيل. جرّب تسجيل الدخول أو استعادة كلمة المرور.',
+    email_exists: 'تعذّر إكمال التسجيل. جرّب تسجيل الدخول أو استعادة كلمة المرور.',
     weak_password: 'كلمة المرور ضعيفة — خلّها ٨ أحرف أو أكثر',
     email_address_invalid: 'الإيميل غير صالح',
     over_email_send_rate_limit: 'أرسلنا رسائل كثيرة — حاول بعد شوي',
@@ -20,5 +20,5 @@ export function arError(e) {
   if (msg.includes('invalid login')) return map.invalid_credentials
   if (msg.includes('password should be')) return map.weak_password
   if (msg.includes('sending') && msg.includes('email')) return 'تعذّر إرسال الإيميل — جرّب بعد شوي'
-  return e?.message || 'صار خطأ غير متوقع'
+  return 'تعذّر إكمال العملية الآن. حاول مرة أخرى.'
 }

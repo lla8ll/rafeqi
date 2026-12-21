@@ -177,7 +177,7 @@ function AccountArea() {
     try {
       // تأكيد الهوية بكلمة المرور قبل أي حذف
       const { error: authErr } = await supabase.auth.signInWithPassword({ email: user.email, password: delPassword })
-      if (authErr) throw new Error('كلمة المرور غير صحيحة')
+      if (authErr) { setToast('تعذّر تأكيد كلمة المرور'); return }
       // ١) ملفات Storage
       const bucket = supabase.storage.from('files')
       for (let offset = 0; ; offset += 1000) {
@@ -196,11 +196,11 @@ function AccountArea() {
       if (profErr) throw profErr
       // ٣) مستخدم Auth نفسه عبر دالة الخادم
       const { error: rpcErr } = await supabase.rpc('delete_my_account')
-      if (rpcErr) throw new Error('حُذفت بياناتك، لكن حذف الحساب نفسه يحتاج تفعيل دالة delete_my_account في Supabase')
+      if (rpcErr) { setToast('حُذفت البيانات وتعذّر إتمام حذف الحساب. تواصل مع الدعم.'); return }
       await signOut({ keep: false })
       nav('/', { replace: true })
     } catch (e) {
-      setToast(e.message || arError(e))
+      setToast(arError(e))
     } finally {
       setDelBusy(false)
     }

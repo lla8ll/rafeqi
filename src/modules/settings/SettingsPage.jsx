@@ -40,7 +40,7 @@ function DataHealth({ onToast }) {
       <p>التخزين الدائم: <b>{persisted == null ? '…' : persisted ? 'مفعّل ✓' : 'غير مفعّل — ثبّت التطبيق على الشاشة الرئيسية لحماية أفضل'}</b></p>
       {quarantined.length > 0 ? (
         <>
-          <p className="text-amber-800">وُجدت {quarantined.length} نسخة بيانات تالفة محفوظة في الحجر بدل حذفها ({quarantined.map((q) => q.key).join('، ')}). نزّلها قبل مسحها إن أردت محاولة استرجاعها.</p>
+          <p className="text-amber-800">وُجدت {quarantined.length} نسخة بيانات تالفة أو متعارضة محفوظة في الحجر بدل حذفها ({quarantined.map((q) => q.key).join('، ')}). نزّلها قبل مسحها إن أردت محاولة استرجاعها.</p>
           <div className="flex gap-2 pt-1">
             <Button variant="soft" onClick={downloadQuarantine}><Download size={16} />تنزيل المحجور</Button>
             <Button variant="outline" onClick={() => { clearQuarantine(localStorage); setQuarantined([]); onToast('مُسح الحجر') }}>مسح الحجر</Button>
