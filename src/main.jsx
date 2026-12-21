@@ -5,7 +5,9 @@ import './index.css'
 import App from './App.jsx'
 import { seedDemoData } from './core/modules.js'
 import { migrateAllIndexedDb } from './core/migrateIdentity.js'
+import { initTheme } from './core/theme.js'
 
+initTheme()
 seedDemoData()
 // ترحيل قواعد IndexedDB من الاسم القديم في الخلفية (النسخ قبل الحذف، دون الكتابة فوق موجود)
 migrateAllIndexedDb().catch(() => {})

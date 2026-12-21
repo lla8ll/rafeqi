@@ -81,10 +81,47 @@ input, textarea, select { font-size: 16px; }
 @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
 .fade-in { animation: fade-in .18s ease-out; }
 
+
+/* ===== الوضع الليلي ===== */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-sand-50: #171114;
+  --color-sand-100: #261b20;
+  --color-sand-200: #3d2b32;
+  --color-ink: #f3e9e4;
+  --color-maroon-50: #2b161c;
+  --color-maroon-100: #3a1d25;
+  --color-maroon-200: #572b37;
+  --color-maroon-300: #8a4655;
+  --color-ember-50: #2b1d12;
+  --color-ember-100: #3d2817;
+  --color-ember-200: #5a3a1e;
+  --color-red-50: #33161a;
+  --color-red-100: #471e24;
+  --color-emerald-50: #12271f;
+  --color-emerald-100: #1a362b;
+  --color-amber-50: #2e2210;
+  --color-amber-100: #403014;
+}
+[data-theme="dark"] .bg-white { background-color: #21181d; }
+[data-theme="dark"] .bg-white\/95 { background-color: rgb(23 17 20 / .95); }
+[data-theme="dark"] .to-white { --tw-gradient-to: #21181d; }
+[data-theme="dark"] .text-maroon-700 { color: #edaebb; }
+[data-theme="dark"] .text-maroon-600 { color: #e293a1; }
+[data-theme="dark"] .text-ember-600 { color: #ffb35f; }
+[data-theme="dark"] .text-red-700, [data-theme="dark"] .text-red-600 { color: #fda4af; }
+[data-theme="dark"] .text-emerald-700, [data-theme="dark"] .text-emerald-800 { color: #6ee7b7; }
+[data-theme="dark"] .text-amber-700, [data-theme="dark"] .text-amber-800 { color: #fcd34d; }
+[data-theme="dark"] .leaflet-container { background: #1c1518; }
+[data-theme="dark"] .leaflet-tile { filter: invert(90%) hue-rotate(180deg) brightness(.92) contrast(.9); }
+[data-theme="dark"] .leaflet-control-attribution { background: rgb(23 17 20 / .8); color: #cbb; }
+[data-theme="dark"] .leaflet-control-attribution a { color: #edaebb; }
+
 /* ===== طباعة السيرة الذاتية (PDF عبر window.print) ===== */
 @media print {
   @page { size: A4; margin: 0; }
-  html, body { background: #fff !important; }
+  html, body { background: #fff !important; color: #2b1a1c !important; }
+  .bg-white { background-color: #fff !important; }
   .pb-nav { padding-bottom: 0 !important; }
   .cv-sheet { box-shadow: none !important; border: 0 !important; border-radius: 0 !important; margin: 0 !important; max-width: none !important; width: 210mm; min-height: 297mm; padding: 16mm 15mm !important; }
   .cv-sheet mark { background: transparent !important; color: inherit !important; }
