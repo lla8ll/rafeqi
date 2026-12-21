@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Settings, Download, Upload, FlaskConical, Trash2, Smartphone, KeyRound, Puzzle, UserRound, ChevronLeft } from 'lucide-react'
+import { Settings, Download, Upload, FlaskConical, Trash2, Smartphone, KeyRound, Puzzle, UserRound, ChevronLeft, Sun, Moon, MonitorSmartphone } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../core/auth.jsx'
 import { SyncBadge } from '../account/AccountPage.jsx'
@@ -9,6 +9,7 @@ import { allModules, isEnabled, useModuleToggles, clearDemoData, seedDemoData } 
 import { exportBackup, importBackup, wipeAll, notifyAll, useStore, writeJSON } from '../../core/storage.js'
 import { recordingSupported, speechToTextSupported } from '../agenda/recorder.js'
 import { listQuarantine, clearQuarantine } from '../../core/quarantine.js'
+import { getThemePref, setThemePref } from '../../core/theme.js'
 
 function Switch({ on, onChange, disabled, label }) {
   return (
@@ -58,6 +59,7 @@ export default function SettingsPage() {
   const [wipeArmed, setWipeArmed] = useState(false)
   const fileRef = useRef()
   const { cloudEnabled, user } = useAuth()
+  const [themePref, setThemePrefState] = useState(() => getThemePref())
 
   const doExport = async () => {
     const data = await exportBackup()
@@ -86,6 +88,20 @@ export default function SettingsPage() {
           </Card>
         </Link>
       )}
+      <h2 className="font-extrabold mb-2 flex items-center gap-1.5"><Moon size={18} />المظهر</h2>
+      <Card className="p-3 mb-4">
+        <div className="flex gap-1 p-1 bg-sand-100 rounded-2xl" role="radiogroup" aria-label="المظهر">
+          {[{ id: 'light', label: 'فاتح', icon: Sun }, { id: 'dark', label: 'ليلي', icon: Moon }, { id: 'system', label: 'حسب النظام', icon: MonitorSmartphone }].map((o) => (
+            <button key={o.id} role="radio" aria-checked={themePref === o.id}
+              onClick={() => { setThemePrefState(o.id); setThemePref(o.id) }}
+              className={cx('flex-1 h-10 px-2 rounded-xl text-sm font-bold transition flex items-center justify-center gap-1.5', themePref === o.id ? 'bg-white text-maroon-700 shadow-sm' : 'text-ink/60')}>
+              <o.icon size={16} />{o.label}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-ink/55 mt-2">يُحفظ اختيارك على هذا الجهاز فقط.</p>
+      </Card>
+
       <Card className="p-4 mb-4">
         <Field label="اسمك (للترحيب)"><Input value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} placeholder="مثال: هيل" /></Field>
       </Card>

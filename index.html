@@ -9,10 +9,18 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="رفيقي" />
+    <script>
+      try {
+        var pref = localStorage.getItem('rafeqi-theme')
+        var dark = pref === 'dark' || (pref !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        if (dark) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#171114')
+      } catch (e) {}
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="canonical" href="https://rafeqi.vercel.app/" />
-    <meta property="og:title" content="رفيقي — Rafiqi" />
+    <meta property="og:title" content="رفيقي — Rafeqi" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://rafeqi.vercel.app/" />
     <meta property="og:image" content="https://rafeqi.vercel.app/icons/icon-512.png" />
