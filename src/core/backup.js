@@ -87,7 +87,15 @@ export function validatePayload(obj) {
     if ((!k.startsWith(APP_PREFIX) && !k.startsWith(LEGACY_APP_PREFIX)) || typeof v !== 'string') throw fail('invalid-payload')
     try { JSON.parse(v) } catch { throw fail('invalid-payload') }
   }
-  for (const [k, v] of Object.entries(files)) if (!k || typeof v !== 'string' || !v.startsWith('data:')) throw fail('invalid-payload')
+  const MAX_FILE_CHARS = 28 * 1024 * 1024 // ~20MB ثنائي بعد base64
+  const MAX_TOTAL_CHARS = 128 * 1024 * 1024
+  let total = 0
+  for (const [k, v] of Object.entries(files)) {
+    if (!k || k.length > 256 || typeof v !== 'string' || !v.startsWith('data:') || v.length > MAX_FILE_CHARS) throw fail('invalid-payload')
+    total += v.length
+    if (total > MAX_TOTAL_CHARS) throw fail('invalid-payload')
+  }
+  for (const v of Object.values(data)) { total += v.length; if (total > MAX_TOTAL_CHARS) throw fail('invalid-payload') }
   return { keys: Object.keys(data).length, files: Object.keys(files).length, exportedAt: typeof obj.exportedAt === 'string' ? obj.exportedAt : null }
 }
 
