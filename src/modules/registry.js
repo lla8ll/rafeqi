@@ -22,6 +22,7 @@ import readings from './readings/index.jsx'
 import tools from './tools/index.jsx'
 import invoices from './invoices/index.jsx'
 import flashcards from './flashcards/index.jsx'
+import prayer from './prayer/index.jsx'
 import settings from './settings/index.jsx'
 import account from './account/index.jsx'
 import example from './_example/index.jsx'
@@ -46,6 +47,7 @@ export default [
   tools, // أدواتي: صندوق أدوات محلي 100٪
   invoices, // فواتيري: فواتير وعروض أسعار
   flashcards, // كلماتي: بطاقات تعليمية بتكرار متباعد SM-2
+  prayer, // مواقيتي: مواقيت وقبلة وتقويم هجري (فوق حساب سكينة)
   settings,
   account, // الحساب والمزامنة السحابية (اختياري)
   example, // إضافة مثال (مخفية افتراضيًا)
