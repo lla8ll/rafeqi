@@ -1,9 +1,11 @@
-import { Suspense, useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useEnabledModules } from './core/modules.js'
 import BottomNav from './components/BottomNav.jsx'
 import QuickAdd from './components/QuickAdd.jsx'
 import FirstSyncSheet from './components/FirstSyncSheet.jsx'
+import AnnouncementBar from './components/AnnouncementBar.jsx'
+const AdminPage = lazy(() => import('./modules/admin/AdminPage.jsx'))
 import ModuleErrorBoundary from './components/ModuleErrorBoundary.jsx'
 import { Toast } from './components/ui.jsx'
 import { AuthProvider } from './core/auth.jsx'
@@ -50,11 +52,13 @@ export default function App() {
     <BrowserRouter>
       <ScrollTop />
       <div className="min-h-full px-safe">
+        <AnnouncementBar />
         <Suspense fallback={<PageFallback />}>
         <Routes>
           {modules.flatMap((m) =>
             m.routes.map((r) => <Route key={`${m.id}:${r.path}`} path={r.path} element={<ModuleErrorBoundary moduleId={m.id}><r.component module={m} /></ModuleErrorBoundary>} />),
           )}
+          <Route path="/admin" element={<AdminPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </Suspense>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Settings, Download, Upload, FlaskConical, Trash2, Smartphone, KeyRound, Puzzle, UserRound, ChevronLeft, Sun, Moon, MonitorSmartphone } from 'lucide-react'
+import { Settings, Download, Upload, FlaskConical, Trash2, Smartphone, KeyRound, Puzzle, UserRound, ChevronLeft, Sun, Moon, MonitorSmartphone, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../core/auth.jsx'
 import { SyncBadge } from '../account/AccountPage.jsx'
@@ -10,6 +10,7 @@ import { exportBackup, importBackup, wipeAll, notifyAll, useStore, writeJSON } f
 import { recordingSupported, speechToTextSupported } from '../agenda/recorder.js'
 import { listQuarantine, clearQuarantine } from '../../core/quarantine.js'
 import { getThemePref, setThemePref } from '../../core/theme.js'
+import { supabase } from '../../core/supabase.js'
 
 function Switch({ on, onChange, disabled, label }) {
   return (
@@ -60,6 +61,11 @@ export default function SettingsPage() {
   const fileRef = useRef()
   const { cloudEnabled, user } = useAuth()
   const [themePref, setThemePrefState] = useState(() => getThemePref())
+  const [isAdmin, setIsAdmin] = useState(false)
+  useEffect(() => {
+    if (!user) { setIsAdmin(false); return }
+    supabase.rpc('is_admin').then(({ data }) => setIsAdmin(Boolean(data))).catch(() => {})
+  }, [user])
 
   const doExport = async () => {
     const data = await exportBackup()
@@ -83,6 +89,18 @@ export default function SettingsPage() {
               <p className="font-extrabold">{user ? 'حسابي' : 'سجّل دخولك (اختياري)'}</p>
               {user ? <p className="text-xs text-ink/55 truncate" dir="ltr">{user.email}</p> : <p className="text-xs text-ink/55">زامن بياناتك بين أجهزتك — أو كمّل كضيف</p>}
               {user && <SyncBadge className="mt-1" />}
+            </div>
+            <ChevronLeft size={20} className="text-ink/40" />
+          </Card>
+        </Link>
+      )}
+      {isAdmin && (
+        <Link to="/admin" className="block mb-4">
+          <Card className="p-3 flex items-center gap-3 active:scale-[.99] transition">
+            <span className="grid place-items-center size-11 rounded-xl bg-maroon-700 text-white shrink-0"><ShieldCheck size={20} /></span>
+            <div className="flex-1 min-w-0">
+              <p className="font-extrabold">لوحة الإدارة</p>
+              <p className="text-xs text-ink/55">المستخدمون والإحصاءات والإعلان العام</p>
             </div>
             <ChevronLeft size={20} className="text-ink/40" />
           </Card>

@@ -9,7 +9,8 @@ import { allAppKeys } from '../core/storage.js'
 
 /** يظهر مرة وحدة لكل مستخدم على كل جهاز: ارفع بياناتي المحلية أو استخدم بيانات الحساب */
 export default function FirstSyncSheet() {
-  const { user, pendingFirstSync, firstSyncDone, signOut } = useAuth()
+  const { user, pendingFirstSync, firstSyncDone } = useAuth()
+  const [deferred, setDeferred] = useState(false)
   const [remoteCount, setRemoteCount] = useState(null)
   const [dropDemo, setDropDemo] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -22,14 +23,14 @@ export default function FirstSyncSheet() {
     supabase.from('records').select('id', { count: 'exact', head: true }).then(({ count, error }) => setRemoteCount(error ? 0 : count || 0))
   }, [pendingFirstSync, user])
 
-  if (!pendingFirstSync || !user) return null
+  if (!pendingFirstSync || !user || deferred) return null
   const go = async (mode) => {
     setBusy(true); setErr('')
     try { await startFirstSync(user, mode, { dropDemo }); firstSyncDone() } catch (e) { setErr(e?.message || 'تعذّرت المزامنة') } finally { setBusy(false) }
   }
   const hasRemote = remoteCount > 0
   return (
-    <Sheet open title="أهلًا بك في حسابك 👋" onClose={() => signOut({ keep: true })}>
+    <Sheet open title="أهلًا بك في حسابك 👋" onClose={() => setDeferred(true)}>
       {remoteCount == null ? <p className="py-6 text-center text-ink/50"><RefreshCw className="inline animate-spin" size={18} /> نتحقق من حسابك…</p> : (
         <div className="pb-2">
           <p className="text-sm text-ink/70 mb-4">
@@ -50,7 +51,8 @@ export default function FirstSyncSheet() {
               <Cloud size={17} />{hasRemote ? 'استخدم بيانات حسابي فقط' : 'ابدأ بحساب فاضي'}
             </Button>
           </div>
-          <p className="text-xs text-ink/50 mt-3">نسخة الجهاز الحالية تنحفظ، وترجع لك إذا سجّلت خروج واخترت مسح بيانات الحساب.</p>
+          <button type="button" disabled={busy} onClick={() => setDeferred(true)} className="w-full py-2 text-sm font-bold text-ink/60">لاحقًا — أكمل دون مزامنة الآن</button>
+          <p className="text-xs text-ink/50 mt-1">إغلاق هذا الحوار لا يسجّل خروجك: تبقى داخل حسابك، والمزامنة لا تبدأ حتى تختار، وسيظهر الحوار مجددًا عند فتح التطبيق. نسخة الجهاز الحالية تنحفظ، وترجع لك إذا سجّلت خروج واخترت مسح بيانات الحساب.</p>
         </div>
       )}
     </Sheet>
