@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { ChefHat, ShoppingBasket, Package, BookOpen, CalendarDays, Plus, Clock, Users, ShoppingCart, Eraser } from 'lucide-react'
-import { Page, Card, Button, IconButton, Tabs, Empty, Sheet, Field, Input, Textarea, Select, Checkbox, DeleteButton, DemoBadge, PhotoPicker, BlobImage, Toast, cx } from '../../components/ui.jsx'
-import { useCollection, useStore, saveBlob, compressImage, uid } from '../../core/storage.js'
+import { ChefHat, ShoppingBasket, Package, BookOpen, CalendarDays, Plus, ShoppingCart, Eraser } from 'lucide-react'
+import { Page, Card, Button, IconButton, Tabs, Empty, Input, Select, Checkbox, DeleteButton, DemoBadge, Toast, cx } from '../../components/ui.jsx'
+import { useCollection, useStore } from '../../core/storage.js'
 import { useNewParam } from '../../core/hooks.js'
 import { fmtShortDate, daysBetween, todayISO } from '../../core/format.js'
 import { formatCount } from '../../core/plural.js'
 
 import { SECTIONS, guessSection } from './sections.js'
+import RecipesTab from './RecipesTab.jsx'
 export { SECTIONS, guessSection }
 const DAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة']
 
@@ -85,63 +86,6 @@ function Pantry({ pantry, shopping, toast }) {
   )
 }
 
-function RecipeSheet({ open, onClose, initial, onSave }) {
-  const blank = { title: '', time: '', servings: '', ingredients: '', steps: '', photoId: null }
-  const [f, setF] = useState(blank)
-  useEffect(() => { if (open) setF(initial ? { ...blank, ...initial } : blank) }, [open, initial]) // eslint-disable-line react-hooks/exhaustive-deps
-  const onPhoto = async (file) => { const id = `photo-${uid()}`; await saveBlob(id, await compressImage(file)); setF((x) => ({ ...x, photoId: id })) }
-  return (
-    <Sheet open={open} onClose={onClose} title={initial ? 'تعديل الوصفة' : 'وصفة جديدة'}
-      footer={<Button className="w-full" disabled={!f.title.trim()} onClick={() => { onSave({ ...f, title: f.title.trim(), demo: false }); onClose() }}>حفظ الوصفة</Button>}>
-      <Field label="اسم الوصفة"><Input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="مثال: كبسة دجاج" /></Field>
-      <div className="grid grid-cols-2 gap-2">
-        <Field label="الوقت (دقيقة)"><Input inputMode="numeric" value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} /></Field>
-        <Field label="عدد الأشخاص"><Input inputMode="numeric" value={f.servings} onChange={(e) => setF({ ...f, servings: e.target.value })} /></Field>
-      </div>
-      <Field label="الصورة"><PhotoPicker photoId={f.photoId} onPick={onPhoto} onClear={() => setF({ ...f, photoId: null })} /></Field>
-      <Field label="المكونات" hint="كل مكوّن في سطر"><Textarea rows={5} value={f.ingredients} onChange={(e) => setF({ ...f, ingredients: e.target.value })} /></Field>
-      <Field label="طريقة التحضير"><Textarea rows={5} value={f.steps} onChange={(e) => setF({ ...f, steps: e.target.value })} /></Field>
-    </Sheet>
-  )
-}
-
-function Recipes({ recipes, shopping, toast, formOpen, setFormOpen }) {
-  const [view, setView] = useState(null)
-  const [edit, setEdit] = useState(null)
-  const r = view && recipes.items.find((x) => x.id === view)
-  const lines = (s) => (s || '').split('\n').map((x) => x.trim()).filter(Boolean)
-  return (
-    <>
-      <div className="grid grid-cols-2 gap-3">
-        {recipes.items.map((x) => (
-          <button key={x.id} onClick={() => setView(x.id)} className="text-start">
-            <Card className="overflow-hidden">
-              <div className="h-28 bg-gradient-to-br from-ember-100 to-maroon-100 grid place-items-center text-4xl"><BlobImage id={x.photoId} className="size-full object-cover" fallback={<span>{x.emoji || '🍲'}</span>} /></div>
-              <div className="p-2.5"><p className="font-extrabold text-sm truncate">{x.title}</p><p className="text-[11px] text-ink/50 flex items-center gap-2">{x.time && <span className="flex items-center gap-0.5"><Clock size={11} />{x.time} د</span>}{x.servings && <span className="flex items-center gap-0.5"><Users size={11} />{x.servings}</span>}<DemoBadge show={x.demo} /></p></div>
-            </Card>
-          </button>
-        ))}
-      </div>
-      {recipes.items.length === 0 && <Empty icon={BookOpen} title="لا توجد وصفات" action={<Button onClick={() => setFormOpen(true)}><Plus size={18} />أضف وصفة</Button>} />}
-      <Sheet open={!!r} onClose={() => setView(null)} title={r?.title}
-        footer={r && <div className="grid grid-cols-2 gap-2">
-          <Button onClick={() => { lines(r.ingredients).forEach((n) => shopping.add({ name: n, qty: '', section: guessSection(n), done: false })); toast('أُضيفت المكونات للمشتريات ✓'); setView(null) }}><ShoppingCart size={17} />المكونات للمشتريات</Button>
-          <Button variant="soft" onClick={() => { setEdit(r); setView(null) }}>تعديل</Button>
-        </div>}>
-        {r && <>
-          <div className="h-44 rounded-2xl overflow-hidden bg-gradient-to-br from-ember-100 to-maroon-100 grid place-items-center text-6xl mb-3"><BlobImage id={r.photoId} className="size-full object-cover" fallback={<span>{r.emoji || '🍲'}</span>} /></div>
-          <p className="font-extrabold mb-1">المكونات</p>
-          <ul className="list-disc ps-5 text-ink/80 mb-3 space-y-0.5">{lines(r.ingredients).map((l, i) => <li key={i}>{l}</li>)}</ul>
-          <p className="font-extrabold mb-1">الطريقة</p>
-          <ol className="list-decimal ps-5 text-ink/80 space-y-1">{lines(r.steps).map((l, i) => <li key={i}>{l}</li>)}</ol>
-          <div className="mt-4 flex justify-center"><DeleteButton label="حذف الوصفة" onConfirm={() => { recipes.remove(r.id); setView(null) }} /></div>
-        </>}
-      </Sheet>
-      <RecipeSheet open={formOpen || !!edit} initial={edit} onClose={() => { setFormOpen(false); setEdit(null) }} onSave={(v) => (edit ? recipes.update(edit.id, v) : recipes.add(v))} />
-    </>
-  )
-}
-
 function Plan({ recipes }) {
   const [plan, setPlan] = useStore('kitchen', 'plan', {})
   const set = (day, meal, v) => setPlan((p) => ({ ...p, [day]: { ...(p[day] || {}), [meal]: v } }))
@@ -165,7 +109,7 @@ function Plan({ recipes }) {
           </div>
         </Card>
       ))}
-      <p className="text-xs text-ink/50 text-center pt-2">اختر من وصفاتك المحفوظة — أضف وصفات جديدة من تبويب «الوصفات».</p>
+      <p className="text-xs text-ink/50 text-center pt-2">اختر من وصفاتك المحفوظة — أضف وصفات جديدة من تبويب «وصفاتي».</p>
     </div>
   )
 }
@@ -183,17 +127,17 @@ export default function KitchenPage() {
   useEffect(() => { if (newOpen && tab === 'recipes') { setRecipeForm(true); setNewOpen(false) } }, [newOpen, tab, setNewOpen])
   const open = shopping.items.filter((i) => !i.done).length
   return (
-    <Page title="المطبخ" subtitle="المشتريات، المخزن، الوصفات وخطة الأسبوع" icon={ChefHat} accent="#e8772e" back="/"
+    <Page title="المطبخ" subtitle="المشتريات، المخزن، وصفاتي وخطة الأسبوع" icon={ChefHat} accent="#e8772e" back="/"
       actions={tab === 'recipes' && <IconButton label="وصفة جديدة" onClick={() => setRecipeForm(true)}><Plus size={22} /></IconButton>}>
       <Tabs value={tab} onChange={setTab} tabs={[
         { id: 'shopping', label: 'المشتريات', icon: ShoppingBasket, count: open },
         { id: 'pantry', label: 'المخزن', icon: Package },
-        { id: 'recipes', label: 'الوصفات', icon: BookOpen },
+        { id: 'recipes', label: 'وصفاتي', icon: BookOpen },
         { id: 'plan', label: 'الأسبوع', icon: CalendarDays },
       ]} />
       {tab === 'shopping' && <Shopping list={shopping} />}
       {tab === 'pantry' && <Pantry pantry={pantry} shopping={shopping} toast={setToast} />}
-      {tab === 'recipes' && <Recipes recipes={recipes} shopping={shopping} toast={setToast} formOpen={recipeForm} setFormOpen={setRecipeForm} />}
+      {tab === 'recipes' && <RecipesTab recipes={recipes} shopping={shopping} toast={setToast} formOpen={recipeForm} setFormOpen={setRecipeForm} />}
       {tab === 'plan' && <Plan recipes={recipes} />}
       <Toast message={toast} onDone={() => setToast('')} />
     </Page>
