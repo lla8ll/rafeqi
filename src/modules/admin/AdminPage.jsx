@@ -34,6 +34,7 @@ export default function AdminPage() {
       supabase.rpc('admin_audit_list'),
       supabase.from('app_settings').select('value').eq('key', 'announcement').maybeSingle(),
     ])
+    if (s.error || u.error) setToast(`تعذّر تحميل بعض بيانات اللوحة: ${(s.error || u.error).message}`)
     setStats(s.data || null)
     setUsers(u.data || [])
     setAudit(a.data || [])
