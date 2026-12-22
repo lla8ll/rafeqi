@@ -91,7 +91,7 @@ begin
            (u.banned_until is not null and u.banned_until > now()),
            coalesce(p.is_admin, false),
            (select count(*) from public.records r where r.user_id = u.id and not r.deleted),
-           (select coalesce(sum((o.metadata->>'size')::bigint), 0) from storage.objects o
+           (select coalesce(sum((o.metadata->>'size')::bigint), 0)::bigint from storage.objects o
              where o.bucket_id = 'files' and (storage.foldername(o.name))[1] = u.id::text)
     from auth.users u
     left join public.profiles p on p.id = u.id
