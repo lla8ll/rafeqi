@@ -4,7 +4,7 @@ import {
   Pill, Plus, Pencil, Trash2, Check, X, Clock, BellRing, Printer, Share2, Copy,
   TriangleAlert, Info, CalendarCheck, Stethoscope, Package,
 } from 'lucide-react'
-import { Page, Card, Button, Chip, Tabs, Empty, Field, Input, Sheet, Toast, cx } from '../../components/ui.jsx'
+import { Card, Button, Chip, Tabs, Empty, Field, Input, Sheet, Toast, cx } from '../../components/ui.jsx'
 import { useStore } from '../../core/storage.js'
 import { todayISO, fmtShortDate } from '../../core/format.js'
 import { canNotify, permission, askPermission, notifyOnce } from '../../core/notify.js'
@@ -47,7 +47,7 @@ function Disclaimer() {
     <Card className="p-3 mb-3 print:hidden" data-testid="meds-disclaimer">
       <p className="text-sm text-ink/70 leading-relaxed flex gap-2">
         <Info size={17} className="shrink-0 mt-0.5" style={{ color: ACCENT }} />
-        <span>«أدويتي» منظم شخصي يذكّرك بما أدخلته فقط — <b>ليس بديلًا عن إرشاد الطبيب أو الصيدلي</b>،
+        <span>تبويب «أدويتي» منظم شخصي يذكّرك بما أدخلته فقط — <b>ليس بديلًا عن إرشاد الطبيب أو الصيدلي</b>،
           ولا يغيّر جرعة أو موعدًا. عند الشك في جرعة فاتت أو تكررت اسأل طبيبك أو الصيدلي.
           التنبيه يعمل والتطبيق مفتوح فقط.</span>
       </p>
@@ -222,14 +222,20 @@ function MedSheet({ open, onClose, initial, today, onSave }) {
   )
 }
 
-export default function MedsPage() {
+// تبويب «أدويتي» داخل قسم «صحتي» — قابل للتضمين دون غلاف Page،
+// وبياناته تبقى بمفاتيحها rafeqi:meds:* كما هي.
+export function MedsTab() {
   const st = useMeds()
   const [params, setParams] = useSearchParams()
   const [tab, setTab] = useState('today')
   const [sheet, setSheet] = useState(null) // null | {} جديد | دواء للتعديل
   const [toast, setToast] = useState('')
   useEffect(() => {
-    if (params.get('new') === '1') { setSheet({}); setParams({}, { replace: true }) }
+    if (params.get('new') === '1') {
+      setSheet({})
+      const next = new URLSearchParams(params); next.delete('new')
+      setParams(next, { replace: true })
+    }
   }, [params, setParams])
 
   const todayDoses = withStatus(dosesOn(st.meds, st.today), st.logs)
@@ -256,9 +262,12 @@ export default function MedsPage() {
   }
 
   return (
-    <Page title="أدويتي" subtitle="مواعيد الدواء والتأشير والمخزون" icon={Pill} accent={ACCENT}
-      actions={canNotify() && permission() !== 'granted'
-        ? <Button size="sm" variant="soft" onClick={askPermission}><BellRing size={15} />التنبيهات</Button> : null}>
+    <div>
+      {canNotify() && permission() !== 'granted' && (
+        <div className="flex justify-end mb-3 print:hidden">
+          <Button size="sm" variant="soft" onClick={askPermission}><BellRing size={15} />تفعيل تنبيهات الجرعة</Button>
+        </div>
+      )}
       <Disclaimer />
       <div className="print:hidden">
         <Tabs value={tab} onChange={setTab} tabs={[
@@ -413,9 +422,10 @@ export default function MedsPage() {
       <MedSheet open={sheet !== null} onClose={() => setSheet(null)}
         initial={sheet?.id ? sheet : null} today={st.today} onSave={saveMed} />
       {toast && <Toast message={toast} onDone={() => setToast('')} />}
-    </Page>
+    </div>
   )
 }
+export default MedsTab
 
 export function MedsWidget() {
   const st = useMeds()
@@ -424,7 +434,7 @@ export function MedsWidget() {
   const low = lowStockMeds(st.meds, st.today)
   return (
     <Card className="p-3" data-testid="meds-widget">
-      <button type="button" className="w-full text-start" onClick={() => nav('/meds')}>
+      <button type="button" className="w-full text-start" onClick={() => nav('/health?tab=meds')}>
         <p className="font-extrabold flex items-center gap-1.5 mb-1">
           <Pill size={18} style={{ color: ACCENT }} />الجرعة القادمة
         </p>
