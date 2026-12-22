@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  HeartPulse, Pill, Activity, ClipboardList, CalendarDays, Plus, Trash2,
+  HeartPulse, Pill, Activity, ClipboardList, CalendarDays, MoonStar, Plus, Trash2,
   Info, TriangleAlert, ShieldCheck, Check, X, RotateCcw,
 } from 'lucide-react'
 import { Page, Card, Button, Chip, Tabs, Empty, Field, Input, Select, Textarea, Toast, cx } from '../../components/ui.jsx'
 import { useStore } from '../../core/storage.js'
 import { todayISO, fmtShortDate } from '../../core/format.js'
 import { MedsTab } from '../meds/ui.jsx'
+import { SleepMoodTab } from './sleepUi.jsx'
 import {
   normalizeMeds, normalizeLogs, nextDose, nowLocal,
 } from '../meds/logic.js'
@@ -453,6 +454,7 @@ const TABS = [
   { id: 'measurements', label: 'قياساتي', icon: Activity },
   { id: 'profile', label: 'ملفي الصحي', icon: ClipboardList },
   { id: 'appointments', label: 'مواعيدي الطبية', icon: CalendarDays },
+  { id: 'sleep', label: 'نومي ومزاجي', icon: MoonStar },
 ]
 
 export default function HealthPage() {
@@ -471,7 +473,7 @@ export default function HealthPage() {
     setParams(next, { replace: true })
   }
   return (
-    <Page title="صحتي" subtitle="أدويتي وقياساتي وملفي الصحي ومواعيدي الطبية" icon={HeartPulse} accent={ACCENT}>
+    <Page title="صحتي" subtitle="أدويتي وقياساتي وملفي الصحي ومواعيدي الطبية ونومي ومزاجي" icon={HeartPulse} accent={ACCENT}>
       <Disclaimer />
       <div className="print:hidden">
         <Tabs value={tab} onChange={changeTab} tabs={TABS} />
@@ -480,6 +482,7 @@ export default function HealthPage() {
       {tab === 'measurements' && <MeasurementsTab />}
       {tab === 'profile' && <ProfileTab />}
       {tab === 'appointments' && <AppointmentsTab />}
+      {tab === 'sleep' && <SleepMoodTab />}
     </Page>
   )
 }

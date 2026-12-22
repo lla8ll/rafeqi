@@ -1,6 +1,6 @@
 import { lazy } from 'react'
 import { Navigate } from 'react-router-dom'
-import { HeartPulse, Pill, Activity } from 'lucide-react'
+import { HeartPulse, Pill, Activity, MoonStar } from 'lucide-react'
 import { defineModule } from '../../core/defineModule.js'
 const HealthPage = lazy(() => import('./ui.jsx'))
 const HealthWidget = lazy(() => import('./ui.jsx').then((m) => ({ default: m.HealthWidget })))
@@ -21,7 +21,7 @@ export default defineModule({
   title: 'صحتي',
   icon: HeartPulse,
   color: '#0e7490',
-  description: 'منظم شخصي لصحتك (لا بديل عن الطبيب ولا تشخيص): تبويب «أدويتي» بمواعيد الدواء والتأشير والمخزون وملخص الطبيب، و«قياساتي» وزن/ضغط/سكر/نبض برسم اتجاه وحدود تنبيه وصفية تحددها أنت («خارج النطاق الذي حددته» فقط)، و«ملفي الصحي» فصيلة الدم والحساسيات والأمراض المزمنة وجهة اتصال الطوارئ على جهازك فقط ولا يظهر في أي ملخص، و«مواعيدي الطبية» مراجعات وتحاليل وتطعيمات بتنبيه عند الاقتراب وربط اختياري بأجندتي. البيانات الصحية محلية على جهازك ويبدأ فارغًا.',
+  description: 'منظم شخصي لصحتك (لا بديل عن الطبيب ولا تشخيص): تبويب «أدويتي» بمواعيد الدواء والتأشير والمخزون وملخص الطبيب، و«قياساتي» وزن/ضغط/سكر/نبض برسم اتجاه وحدود تنبيه وصفية تحددها أنت («خارج النطاق الذي حددته» فقط)، و«ملفي الصحي» فصيلة الدم والحساسيات والأمراض المزمنة وجهة اتصال الطوارئ على جهازك فقط ولا يظهر في أي ملخص، و«مواعيدي الطبية» مراجعات وتحاليل وتطعيمات بتنبيه عند الاقتراب وربط اختياري بأجندتي، و«نومي ومزاجي» تسجيل يومي بثوانٍ لساعات النوم أو وقتي النوم والاستيقاظ وجودته والمزاج والطاقة ووسوم سريعة، برسوم ومتوسطات أسبوعية وشهرية وأعلى/أدنى يوم مزاجًا ومصاحبة وصفية مع «عاداتي» لا تدّعي سببية — دون أحكام طبية ولا تشخيص ولا توصية. البيانات الصحية محلية على جهازك ويبدأ فارغًا.',
   storage: 'health',
   navPlacement: 'home',
   routes: [
@@ -33,6 +33,7 @@ export default defineModule({
   quickAdd: [
     { label: 'دواء', icon: Pill, to: '/health?tab=meds&new=1' },
     { label: 'قياس', icon: Activity, to: '/health?tab=measurements&new=1' },
+    { label: 'نوم ومزاج', icon: MoonStar, to: '/health?tab=sleep' },
   ],
   defaultEnabled: true,
   order: 82,
