@@ -16,6 +16,7 @@ import huqooq from './huqooq/index.jsx'
 import vehicles from './vehicles/index.jsx'
 import finance from './finance/index.jsx'
 import habits from './habits/index.jsx'
+import occasions from './occasions/index.jsx'
 import settings from './settings/index.jsx'
 import account from './account/index.jsx'
 import example from './_example/index.jsx'
@@ -34,6 +35,7 @@ export default [
   vehicles, // مركباتي: سيارة/دباب/سكوتر (v1.2)
   finance, // حساباتي: مصروفات ودخل وميزانية
   habits, // عاداتي: متتبع عادات وسلاسل
+  occasions, // مناسباتي: عدّ تنازلي ومناسبات سنوية
   settings,
   account, // الحساب والمزامنة السحابية (اختياري)
   example, // إضافة مثال (مخفية افتراضيًا)
