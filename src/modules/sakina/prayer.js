@@ -27,10 +27,34 @@ export const PRAYERS = [
 ]
 const isoOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
-export function prayerTimes(loc, date = new Date()) {
-  const params = CalculationMethod.UmmAlQura()
-  params.madhab = Madhab.Shafi
-  if (toHijri(isoOf(date)).m === 9) params.ishaInterval = 120
+export const METHODS = [
+  { id: 'UmmAlQura', label: 'أم القرى (السعودية)' },
+  { id: 'MuslimWorldLeague', label: 'رابطة العالم الإسلامي' },
+  { id: 'Egyptian', label: 'الهيئة المصرية العامة للمساحة' },
+  { id: 'Karachi', label: 'جامعة العلوم الإسلامية — كراتشي' },
+  { id: 'Kuwait', label: 'الكويت' },
+  { id: 'Qatar', label: 'قطر' },
+  { id: 'Dubai', label: 'الإمارات (دبي)' },
+  { id: 'Turkey', label: 'الشؤون الدينية التركية' },
+  { id: 'NorthAmerica', label: 'أمريكا الشمالية (ISNA)' },
+  { id: 'Singapore', label: 'سنغافورة' },
+  { id: 'Tehran', label: 'طهران' },
+  { id: 'MoonsightingCommittee', label: 'لجنة رؤية الهلال' },
+]
+export const MADHABS = [{ id: 'Shafi', label: 'الشافعي/الجمهور (عصر أبكر)' }, { id: 'Hanafi', label: 'الحنفي (عصر متأخر)' }]
+
+/**
+ * مواقيت يوم. opts اختيارية (تستخدمها «مواقيتي»؛ سكينة تستدعي بلا opts فتبقى أم القرى كما هي):
+ * { method: أحد METHODS، madhab: 'Shafi'|'Hanafi'، adjustments: {fajr..isha: دقائق ±} }
+ */
+export function prayerTimes(loc, date = new Date(), opts = {}) {
+  const make = CalculationMethod[opts.method] || CalculationMethod.UmmAlQura
+  const params = make()
+  params.madhab = Madhab[opts.madhab] || Madhab.Shafi
+  if (opts.adjustments) for (const k of Object.keys(params.adjustments)) {
+    const v = Number(opts.adjustments[k]); if (Number.isFinite(v)) params.adjustments[k] = Math.max(-60, Math.min(60, Math.round(v)))
+  }
+  if ((!opts.method || opts.method === 'UmmAlQura') && toHijri(isoOf(date)).m === 9) params.ishaInterval = 120
   const t = new PrayerTimes(new Coordinates(loc.lat, loc.lng), date, params)
   return PRAYERS.map((p) => ({ ...p, time: t[p.id] }))
 }
