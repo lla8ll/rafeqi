@@ -25,6 +25,7 @@ import flashcards from './flashcards/index.jsx'
 import prayer from './prayer/index.jsx'
 import subscriptions from './subscriptions/index.jsx'
 import tasks from './tasks/index.jsx'
+import adhkar from './adhkar/index.jsx'
 import settings from './settings/index.jsx'
 import account from './account/index.jsx'
 import example from './_example/index.jsx'
@@ -52,6 +53,7 @@ export default [
   prayer, // مواقيتي: مواقيت وقبلة وتقويم هجري (فوق حساب سكينة)
   subscriptions, // اشتراكاتي: خدمات مدفوعة وكلفة وتجديد (غير اشتراكات وثائقي العائلية)
   tasks, // مهامي: مشاريع وكانبان وخطوات فرعية (غير مهام أجندتي السريعة)
+  adhkar, // أذكاري: أذكار ومسبحة فوق نصوص سكينة (حصن المسلم)
   settings,
   account, // الحساب والمزامنة السحابية (اختياري)
   example, // إضافة مثال (مخفية افتراضيًا)
