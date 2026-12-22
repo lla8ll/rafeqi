@@ -18,6 +18,7 @@ import finance from './finance/index.jsx'
 import habits from './habits/index.jsx'
 import occasions from './occasions/index.jsx'
 import links from './links/index.jsx'
+import readings from './readings/index.jsx'
 import settings from './settings/index.jsx'
 import account from './account/index.jsx'
 import example from './_example/index.jsx'
@@ -38,6 +39,7 @@ export default [
   habits, // عاداتي: متتبع عادات وسلاسل
   occasions, // مناسباتي: عدّ تنازلي ومناسبات سنوية
   links, // روابطي: روابط ومقالات محفوظة
+  readings, // قراءاتي: كتب واقتباسات وهدف سنوي
   settings,
   account, // الحساب والمزامنة السحابية (اختياري)
   example, // إضافة مثال (مخفية افتراضيًا)
