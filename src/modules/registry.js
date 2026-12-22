@@ -20,6 +20,7 @@ import occasions from './occasions/index.jsx'
 import links from './links/index.jsx'
 import readings from './readings/index.jsx'
 import tools from './tools/index.jsx'
+import invoices from './invoices/index.jsx'
 import settings from './settings/index.jsx'
 import account from './account/index.jsx'
 import example from './_example/index.jsx'
@@ -42,6 +43,7 @@ export default [
   links, // روابطي: روابط ومقالات محفوظة
   readings, // قراءاتي: كتب واقتباسات وهدف سنوي
   tools, // أدواتي: صندوق أدوات محلي 100٪
+  invoices, // فواتيري: فواتير وعروض أسعار
   settings,
   account, // الحساب والمزامنة السحابية (اختياري)
   example, // إضافة مثال (مخفية افتراضيًا)
