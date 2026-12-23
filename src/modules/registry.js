@@ -27,6 +27,7 @@ import subscriptions from './subscriptions/index.jsx'
 import tasks from './tasks/index.jsx'
 import adhkar from './adhkar/index.jsx'
 import health from './health/index.jsx'
+import focus from './focus/index.jsx'
 import settings from './settings/index.jsx'
 import account from './account/index.jsx'
 import example from './_example/index.jsx'
@@ -56,6 +57,7 @@ export default [
   tasks, // مهامي: مشاريع وكانبان وخطوات فرعية (غير مهام أجندتي السريعة)
   adhkar, // أذكاري: أذكار ومسبحة فوق نصوص سكينة (حصن المسلم)
   health, // صحتي: أدويتي تبويبًا + قياساتي وملفي الصحي ومواعيدي الطبية (منظم شخصي)
+  focus, // تركيزي: بومودورو وتنفس موقوت وإحصاء جلسات
   settings,
   account, // الحساب والمزامنة السحابية (اختياري)
   example, // إضافة مثال (مخفية افتراضيًا)
