@@ -34,6 +34,7 @@ import homecare from './homecare/index.jsx'
 import wishlist from './wishlist/index.jsx'
 import goals from './goals/index.jsx'
 import family from './family/index.jsx'
+import packing from './packing/index.jsx'
 import settings from './settings/index.jsx'
 import account from './account/index.jsx'
 import example from './_example/index.jsx'
@@ -70,6 +71,7 @@ export default [
   wishlist, // أمنياتي: مشتريات مؤجلة بقاعدة انتظار وتحويل لحساباتي
   goals, // أهدافي: خطوات ومهام مرتبطة ومراجعة شهرية
   family, // عائلتي: ملفات أفراد وهدايا بخصوصية مشددة
+  packing, // تجهيزاتي: قوالب قوائم تجهيز ونسبة جاهزية
   settings,
   account, // الحساب والمزامنة السحابية (اختياري)
   example, // إضافة مثال (مخفية افتراضيًا)
