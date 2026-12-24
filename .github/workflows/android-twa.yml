@@ -2,6 +2,13 @@ name: android-twa
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/android-twa.yml'
+      - 'twa-manifest.json'
+      - 'scripts/verify-android-artifacts.mjs'
+      - 'public/.well-known/assetlinks.json'
 
 permissions:
   contents: read
