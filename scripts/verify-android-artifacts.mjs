@@ -19,9 +19,17 @@ export function validateTwaSource(manifest, assetlinks) {
   return expected
 }
 
-function oneCertificate(text, pattern) {
-  const certs = [...new Set([...text.matchAll(pattern)].map(match => fingerprint(match[1]))) ]
-  if (certs.length !== 1 || !validFingerprint(certs[0])) throw new Error('Missing or ambiguous artifact certificate')
+function oneCertificate(text, label, candidate, pattern) {
+  const lines = text.split(/\r?\n/).map(line => line.trim())
+  const records = lines.filter(line => candidate.test(line))
+  const parsed = records.map(line => pattern.exec(line)?.[1])
+  const certs = [...new Set(parsed.filter(Boolean).map(fingerprint))]
+  // Diagnostic counts and label categories only, not raw command stdout or key details.
+  const numbered = records.filter(line => /^Signer #\d+\b/i.test(line)).length
+  const ranged = records.filter(line => /^Signer \(minSdkVersion=/i.test(line)).length
+  const shaLines = lines.filter(line => /SHA-?256/i.test(line)).length
+  console.log(`${label} certificate records=${records.length}, parsed=${parsed.filter(Boolean).length}, distinct=${certs.length}, numbered=${numbered}, sdk-range=${ranged}, SHA-256 labels=${shaLines}`)
+  if (records.length === 0 || parsed.some(value => !value) || certs.length !== 1 || !validFingerprint(certs[0])) throw new Error(`Missing, malformed or ambiguous ${label} artifact certificate`)
   return certs[0]
 }
 
@@ -29,8 +37,11 @@ export function verifyAndroidArtifacts({ manifest, assetlinks, badging, apkCerts
   const expected = validateTwaSource(manifest, assetlinks)
   const info = /^package:\s+name='([^']+)'\s+versionCode='([^']+)'\s+versionName='([^']+)'/m.exec(badging)
   if (!info || info[1] !== manifest.packageId || info[2] !== String(manifest.appVersionCode) || info[3] !== manifest.appVersion) throw new Error('Android package or version does not match source manifest')
-  const apk = oneCertificate(apkCerts, /^Signer #\d+ certificate SHA-256 digest:\s*([a-f0-9:]+)\s*$/gmi)
-  const aab = oneCertificate(aabCerts, /^\s*SHA256:\s*([a-f0-9:]+)\s*$/gmi)
+  // AOSP apksigner prints SDK ranges for v3.1 in addition to legacy numbered signer labels.
+  // Source Stamp Signer and public-key digests are not app signing certificates.
+  const apk = oneCertificate(apkCerts, 'APK', /^Signer\b.*\bcertificate SHA-256 digest\b/i,
+    /^Signer (?:#\d+|\(minSdkVersion=\d+(?: \(dev release=true\))?,\s*maxSdkVersion=\d+\)) certificate SHA-256 digest:\s*([a-f0-9:]+)$/i)
+  const aab = oneCertificate(aabCerts, 'AAB', /^SHA-?256\b/i, /^SHA-?256:\s*([a-f0-9:]+)$/i)
   if (!['release', 'debug'].includes(signing) || apk !== aab || (signing === 'release' && !expected.includes(apk))) throw new Error('Artifact certificate does not match signing mode, APK/AAB or assetlinks')
   console.log(`Verified ${signing} artifact: ${manifest.packageId} ${manifest.appVersion} (${manifest.appVersionCode})`)
 }
