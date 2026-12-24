@@ -7,6 +7,7 @@ import { supabase } from '../../core/supabase.js'
 import { syncNow, useSyncStatus } from '../../core/sync.js'
 import { useStore } from '../../core/storage.js'
 import { arError } from './authErrors.js'
+import { saveProfileName } from './profileName.js'
 
 const redirect = (path = '/account') => `${window.location.origin}${path}`
 
@@ -168,8 +169,14 @@ function AccountArea() {
   }, [user.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const saveName = async () => {
-    const { error } = await supabase.from('profiles').upsert({ id: user.id, display_name: name.trim() })
-    if (error) setToast(arError(error)); else { setSavedName(name.trim()); setLocalProfile({ ...localProfile, name: name.trim() }); setToast('تم حفظ الاسم ✓') }
+    const next = name.trim()
+    try {
+      const { error } = await saveProfileName(supabase, user.id, next)
+      if (error) throw error
+      setSavedName(next)
+      setLocalProfile(profile => ({ ...profile, name: next }))
+      setToast('تم حفظ الاسم ✓')
+    } catch (error) { setToast(arError(error)) }
   }
 
   const deleteAccount = async () => {
