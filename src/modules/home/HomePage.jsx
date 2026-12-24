@@ -2,7 +2,7 @@ import { Suspense, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Settings, FlaskConical, X, UserRound } from 'lucide-react'
 import { useAuth } from '../../core/auth.jsx'
-import { IconButton, Button, Card } from '../../components/ui.jsx'
+import { IconButton, Button, Card, brandAccent } from '../../components/ui.jsx'
 import { useEnabledModules, clearDemoData, hasDemoData } from '../../core/modules.js'
 import { notifyAll, useStore } from '../../core/storage.js'
 import { fmtDate, fmtHijri, greeting } from '../../core/format.js'
@@ -26,11 +26,11 @@ export default function HomePage() {
   const tiles = modules.filter((m) => !m.core && m.navPlacement !== 'hidden')
   return (
     <div className="min-h-full pb-nav">
-      <header className="pt-safe bg-gradient-to-b from-maroon-700 via-maroon-700 to-maroon-600 text-white rounded-b-[28px] shadow-lg shadow-maroon-900/10">
+      <header className="brand-hero pt-safe text-white rounded-b-[28px]">
         <div className="max-w-2xl mx-auto px-5 pt-4 pb-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <img src="/favicon.svg" alt="" className="size-9 rounded-xl ring-2 ring-white/20" />
+              <img src="/icons/icon-96.png" alt="" className="brand-mark size-10 rounded-xl" />
               <span className="font-extrabold text-xl">رفيقي</span>
             </div>
             <div className="flex items-center gap-1">
@@ -65,7 +65,7 @@ export default function HomePage() {
           {tiles.map((m) => (
             <Link key={m.id} to={firstPath(m)} className="block">
               <Card className="p-2 py-3 flex flex-col items-center gap-1.5 text-center active:scale-95 transition h-full">
-                <span className="grid place-items-center size-12 rounded-2xl text-white shadow-sm" style={{ background: m.color }}><m.icon size={24} /></span>
+                <span className="grid place-items-center size-12 rounded-2xl text-white shadow-sm" style={{ background: brandAccent(m.color) }}><m.icon size={24} /></span>
                 <span className="text-xs font-extrabold leading-tight">{m.title}</span>
               </Card>
             </Link>

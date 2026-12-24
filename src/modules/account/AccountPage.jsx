@@ -22,7 +22,7 @@ function Msg({ kind = 'info', children }) {
 function Brand() {
   return (
     <div className="text-center pt-2 pb-5">
-      <img src="/favicon.svg" alt="" className="mx-auto size-16 rounded-2xl shadow-md shadow-maroon-900/10" />
+      <img src="/icons/icon-96.png" alt="" className="mx-auto size-16 rounded-2xl shadow-md shadow-maroon-900/10" />
       <p className="mt-3 text-xl font-extrabold">حسابك في رفيقي</p>
       <p className="text-sm text-ink/60 mt-1">سجّل دخولك عشان تتزامن بياناتك بين جوالك وأجهزتك الثانية.</p>
     </div>

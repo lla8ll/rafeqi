@@ -2,6 +2,8 @@
 
 <img src="public/icons/icon-192.png" width="110" alt="أيقونة رفيقي">
 
+[دليل الهوية البصرية وملفات الأيقونات والتحقق قبل النشر](docs/BRAND-3BOT.md)
+
 # رفيقي · Rafeqi
 
 ### نظّم حياتك في مكان واحد
@@ -11,8 +13,8 @@
 والحقوق والمركبات في تطبيق واحد — يعمل دون إنترنت، وبياناتك على جهازك،
 ومع حساب اختياري تتزامن بين أجهزتك.**
 
-[![الموقع](https://img.shields.io/badge/الموقع-rafeqi.vercel.app-b91c1c?style=for-the-badge)](https://rafeqi.vercel.app)
-[![الإصدار](https://img.shields.io/badge/الإصدار-v1.5.0-92400e?style=for-the-badge)](https://github.com/lla8ll/rafeqi/releases/tag/v1.5.0)
+[![الموقع](https://img.shields.io/badge/الموقع-rafeqi.vercel.app-30318c?style=for-the-badge)](https://rafeqi.vercel.app)
+[![الإصدار](https://img.shields.io/badge/الإصدار-v1.5.0-3e3aae?style=for-the-badge)](https://github.com/lla8ll/rafeqi/releases/tag/v1.5.0)
 [![CI](https://github.com/lla8ll/rafeqi/actions/workflows/ci.yml/badge.svg)](https://github.com/lla8ll/rafeqi/actions/workflows/ci.yml)
 [![الترخيص](https://img.shields.io/badge/الترخيص-MIT-166534?style=for-the-badge)](LICENSE)
 

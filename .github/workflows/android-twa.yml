@@ -9,6 +9,8 @@ on:
       - 'twa-manifest.json'
       - 'scripts/verify-android-artifacts.mjs'
       - 'public/.well-known/assetlinks.json'
+      - 'public/icons/icon-512.png'
+      - 'public/icons/icon-maskable-512.png'
 
 permissions:
   contents: read
@@ -40,6 +42,19 @@ jobs:
           sudo ln -sfn /usr/local/lib/android/sdk/cmdline-tools/latest /usr/local/lib/android/sdk/tools || ln -sfn /usr/local/lib/android/sdk/cmdline-tools/latest /usr/local/lib/android/sdk/tools
           sudo ln -sfn /usr/local/lib/android/sdk/cmdline-tools/latest/bin /usr/local/lib/android/sdk/bin || ln -sfn /usr/local/lib/android/sdk/cmdline-tools/latest/bin /usr/local/lib/android/sdk/bin
           ls /usr/local/lib/android/sdk/tools/bin
+      # Bubblewrap downloads icons from the live site. Never produce a stale branded APK
+      # if Vercel is still serving the previous build; rerun after the matching web deploy.
+      - name: Verify live launcher artwork matches source
+        run: |
+          set -euo pipefail
+          for name in icon-512.png icon-maskable-512.png; do
+            curl --fail --silent --show-error --max-time 20 --retry 2 \
+              "https://rafeqi.vercel.app/icons/$name" -o "$RUNNER_TEMP/$name"
+            if ! cmp -s "public/icons/$name" "$RUNNER_TEMP/$name"; then
+              echo "Launcher artwork has not reached production: $name. Rerun after Vercel is READY."
+              exit 1
+            fi
+          done
       - name: Prepare signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}

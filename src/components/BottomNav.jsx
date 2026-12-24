@@ -19,12 +19,12 @@ export default function BottomNav({ modules, onPlus }) {
     </NavLink>
   )
   return (
-    <nav aria-label="التنقل الرئيسي" className="print:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-sand-200 pb-safe">
+    <nav aria-label="التنقل الرئيسي" className="brand-nav print:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-sand-200 pb-safe">
       <div className="relative flex items-stretch h-[var(--nav-h)] max-w-2xl mx-auto px-1">
         {items.slice(0, half).map(link)}
         <div className="w-16 shrink-0 grid place-items-center">
           <button onClick={onPlus} aria-label="إضافة سريعة"
-            className="-mt-7 size-14 rounded-full bg-gradient-to-b from-ember-500 to-maroon-600 text-white shadow-lg shadow-maroon-700/30 grid place-items-center active:scale-95 transition ring-4 ring-sand-50">
+            className="-mt-7 size-14 rounded-full brand-quick-add text-white grid place-items-center active:scale-95 transition ring-4 ring-sand-50">
             <Plus size={28} strokeWidth={2.6} />
           </button>
         </div>

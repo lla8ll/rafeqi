@@ -5,8 +5,11 @@ import { useBlobUrl } from '../core/storage.js'
 
 export function cx(...a) { return a.filter(Boolean).join(' ') }
 
+// Only remap the old common module accent; preserve section-specific and user colors.
+export function brandAccent(color) { return color === '#7a1f2b' ? '#30318c' : color }
+
 /** إطار الصفحة: رأس ثابت + محتوى */
-export function Page({ title, subtitle, back, actions, children, icon: Icon, accent = '#7a1f2b', flush }) {
+export function Page({ title, subtitle, back, actions, children, icon: Icon, accent = '#30318c', flush }) {
   const nav = useNavigate()
   return (
     <div className="min-h-full pb-nav">
@@ -19,7 +22,7 @@ export function Page({ title, subtitle, back, actions, children, icon: Icon, acc
             </button>
           )}
           {Icon && !back && (
-            <span className="grid place-items-center size-9 rounded-xl text-white shadow-sm" style={{ background: accent }}><Icon size={19} /></span>
+            <span className="grid place-items-center size-9 rounded-xl text-white shadow-sm" style={{ background: brandAccent(accent) }}><Icon size={19} /></span>
           )}
           <div className="flex-1 min-w-0">
             <h1 className="text-lg font-extrabold leading-tight truncate">{title}</h1>
@@ -34,12 +37,12 @@ export function Page({ title, subtitle, back, actions, children, icon: Icon, acc
 }
 
 export function Card({ className, children, ...p }) {
-  return <div className={cx('rounded-2xl bg-white shadow-[0_1px_3px_rgb(94_21_32/.08)] border border-sand-200/70', className)} {...p}>{children}</div>
+  return <div className={cx('rounded-2xl bg-white brand-card border border-sand-200/70', className)} {...p}>{children}</div>
 }
 
 export function Button({ variant = 'primary', size = 'md', className, children, ...p }) {
   const v = {
-    primary: 'bg-maroon-700 text-white hover:bg-maroon-800',
+    primary: 'brand-primary bg-maroon-700 text-white',
     ember: 'bg-ember-700 text-white hover:bg-ember-800',
     soft: 'bg-maroon-50 text-maroon-700 hover:bg-maroon-100',
     ghost: 'bg-transparent text-ink/80 hover:bg-sand-200',
@@ -93,7 +96,7 @@ export function Field({ label, hint, children }) {
   )
 }
 
-const inputCls = 'w-full rounded-xl border border-sand-200 bg-white px-3 h-11 outline-none focus:border-maroon-300 focus:ring-2 focus:ring-maroon-100'
+const inputCls = 'brand-field w-full rounded-xl border bg-white px-3 h-11 outline-none focus:border-maroon-300 focus:ring-2 focus:ring-maroon-100'
 export const Input = (p) => <input {...p} className={cx(inputCls, p.className)} />
 export const Textarea = (p) => <textarea rows={3} {...p} className={cx(inputCls, 'h-auto py-2 leading-relaxed', p.className)} />
 export const Select = ({ children, ...p }) => <select {...p} className={cx(inputCls, p.className)}>{children}</select>
