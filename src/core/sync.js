@@ -1,3 +1,4 @@
+import { duringSync } from './restoreGate.js'
 // طبقة المزامنة السحابية (offline-first):
 // - كل مفتاح في localStorage (rafeqi:<module>:<key>) = صف واحد في جدول records (payload jsonb)
 // - الصور/الصوت في IndexedDB تُرفع إلى Storage bucket "files" داخل مجلد المستخدم
@@ -238,6 +239,10 @@ let queued = false
 let currentUser = null
 
 export async function syncNow(opts = {}) {
+  return duringSync(() => syncNowImpl(opts))
+}
+
+async function syncNowImpl(opts = {}) {
   if (!cloudEnabled || !currentUser) return
   if (running) { queued = true; return running }
   running = (async () => {
@@ -274,6 +279,10 @@ export async function syncNow(opts = {}) {
  * mode: 'upload' (ارفع/ادمج بياناتي المحلية) | 'cloud' (استخدم بيانات الحساب فقط)
  */
 export async function startFirstSync(user, mode, { dropDemo = false } = {}) {
+  return duringSync(() => startFirstSyncImpl(user, mode, { dropDemo }))
+}
+
+async function startFirstSyncImpl(user, mode, { dropDemo = false } = {}) {
   await saveGuestSnapshot()
   if (mode === 'cloud') {
     for (const k of allAppKeys()) localStorage.removeItem(k)
@@ -310,6 +319,10 @@ export function stopAutoSync() { stopAuto?.(); currentUser = null; setStatus({ p
 
 /** عند الخروج: keep=true يبقي البيانات كضيف، keep=false يمسح بيانات الحساب ويرجع بيانات الضيف السابقة */
 export async function onSignedOut({ keep }) {
+  return duringSync(() => onSignedOutImpl({ keep }))
+}
+
+async function onSignedOutImpl({ keep }) {
   const state = readState()
   stopAutoSync()
   localStorage.removeItem(STATE_KEY)

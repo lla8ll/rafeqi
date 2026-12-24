@@ -1,11 +1,12 @@
 // طبقة التخزين المحلي: localStorage للبيانات الصغيرة (JSON) و IndexedDB للملفات (صور، صوت)
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
-import { mergeStoredValues, validatePayload } from './backup.js'
+import { prepareRestore, commitRestore } from './restore.js'
+import { duringRestore } from './restoreGate.js'
 import { quarantineRaw } from './quarantine.js'
 import { addTombstone } from './fileTombstones.js'
 import { recordDeletedItems } from './mergeLists.js'
 import { get as idbGet, set as idbSet, del as idbDel, keys as idbKeys, createStore } from 'idb-keyval'
-import { APP_PREFIX, LEGACY_APP_PREFIX, migrateWebStorage, migrateIndexedDb, renameAppKey } from './migrateIdentity.js'
+import { APP_PREFIX, LEGACY_APP_PREFIX, migrateWebStorage, migrateIndexedDb, transformGuestSnapshot } from './migrateIdentity.js'
 
 // ترحيل معرّفات الهوية القديمة قبل أي قراءة لبيانات التطبيق
 migrateWebStorage()
@@ -207,31 +208,19 @@ export async function exportBackup() {
  * mode = 'replace': يستبدل كل بيانات التطبيق وملفاته بمحتوى النسخة.
  */
 export async function importBackup(obj, { mode = 'merge' } = {}) {
-  validatePayload(obj) // يرفض غير data: والملفات/البيانات فوق الحدود قبل أي كتابة
-  // نسخ قديمة بمفاتيح yawmi: تُعاد تسميتها، وعند التكرار تُدمج القيمتان
-  const byKey = new Map()
-  for (const [k, v] of Object.entries(obj.data || {})) {
-    if (!k.startsWith(PREFIX) && !k.startsWith(LEGACY_APP_PREFIX)) continue
-    const nk = renameAppKey(k)
-    byKey.set(nk, byKey.has(nk) ? mergeStoredValues(byKey.get(nk), v) : v)
-  }
-  const incoming = [...byKey.entries()]
-  const incomingKeys = new Set(incoming.map(([k]) => k))
-  const touched = []
-  if (mode === 'replace') {
-    for (const k of allAppKeys()) if (!incomingKeys.has(k)) { localStorage.removeItem(k); touched.push(k) }
-    const keepFiles = new Set(Object.keys(obj.files || {}))
-    for (const k of await listBlobKeys()) if (!keepFiles.has(k)) await deleteBlob(k)
-  }
-  for (const [k, v] of incoming) {
-    localStorage.setItem(k, mode === 'merge' ? mergeStoredValues(localStorage.getItem(k), v) : v)
-    touched.push(k)
-  }
-  touchKeys(touched)
-  for (const [k, dataUrl] of Object.entries(obj.files || {})) {
-    const blob = await (await fetch(dataUrl)).blob()
-    await saveBlob(k, blob)
-  }
+  await duringRestore(async () => {
+    const plan = await prepareRestore(obj, mode)
+    const state = JSON.parse(localStorage.getItem('rafeqi-sync:state') ?? 'null')
+    const protectedIds = new Set()
+    if (state?.owner && state.includeGuestFiles !== true) {
+      const meta = createStore('rafeqi-sync', 'meta')
+      await migrateIndexedDb('yawmi-sync', 'meta', meta, transformGuestSnapshot)
+      const guest = await idbGet('guest-snapshot', meta)
+      for (const id of guest?.blobs ?? []) protectedIds.add(id)
+    }
+    await ensureBlobsMigrated()
+    await blobStore('readwrite', store => commitRestore(store, plan, allAppKeys, MTIME_KEY, protectedIds))
+  })
   notifyAll()
 }
 
