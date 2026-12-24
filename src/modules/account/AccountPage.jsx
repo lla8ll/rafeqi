@@ -151,6 +151,7 @@ function AccountArea() {
   const [savedName, setSavedName] = useState('')
   const [toast, setToast] = useState('')
   const [outOpen, setOutOpen] = useState(false)
+  const [outBusy, setOutBusy] = useState(false)
   const [delOpen, setDelOpen] = useState(false)
   const [delConfirm, setDelConfirm] = useState('')
   const [delPassword, setDelPassword] = useState('')
@@ -226,6 +227,14 @@ function AccountArea() {
     }
   }
 
+  const finishSignOut = async (keep) => {
+    if (outBusy) return
+    setOutBusy(true)
+    try { await signOut({ keep }); setOutOpen(false); nav('/', { replace: true }) }
+    catch { setToast('تعذّر إنهاء تسجيل الخروج. لم تُطلب إزالة بيانات الجهاز قبل نجاح إنهاء الجلسة. أعد المحاولة.') }
+    finally { setOutBusy(false) }
+  }
+
   const initial = (savedName || user.email || '?').trim().charAt(0).toUpperCase()
 
   return (
@@ -280,11 +289,11 @@ function AccountArea() {
       </Sheet>
       <Button variant="danger" className="w-full mb-6" disabled={delBusy} onClick={() => setOutOpen(true)}><LogOut size={17} />تسجيل الخروج</Button>
 
-      <Sheet open={outOpen} onClose={() => setOutOpen(false)} title="تسجيل الخروج">
+      <Sheet open={outOpen} onClose={() => { if (!outBusy) setOutOpen(false) }} title="تسجيل الخروج">
         <p className="text-sm text-ink/70 mb-4">بياناتك محفوظة في حسابك. وش تبي نسوي بالنسخة اللي على هذا الجهاز؟</p>
         <div className="space-y-2">
-          <Button className="w-full" onClick={async () => { await signOut({ keep: false }); setOutOpen(false); nav('/', { replace: true }) }}><LogOut size={17} />خروج وامسح بيانات الحساب من الجهاز</Button>
-          <Button variant="outline" className="w-full" onClick={async () => { await signOut({ keep: true }); setOutOpen(false); nav('/', { replace: true }) }}>خروج وأبقِ نسخة على الجهاز (كضيف)</Button>
+          <Button className="w-full" disabled={outBusy} onClick={() => finishSignOut(false)}><LogOut size={17} />خروج وامسح بيانات الحساب من الجهاز</Button>
+          <Button variant="outline" className="w-full" disabled={outBusy} onClick={() => finishSignOut(true)}>خروج وأبقِ نسخة على الجهاز (كضيف)</Button>
         </div>
       </Sheet>
       <Toast message={toast} onDone={() => setToast('')} />

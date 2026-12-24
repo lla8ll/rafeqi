@@ -3,7 +3,7 @@ import { CloudUpload, Cloud, RefreshCw } from 'lucide-react'
 import { Sheet, Button, Checkbox } from './ui.jsx'
 import { useAuth } from '../core/auth.jsx'
 import { supabase } from '../core/supabase.js'
-import { startFirstSync } from '../core/sync.js'
+import { startFirstSync, syncOwner } from '../core/sync.js'
 import { hasDemoData } from '../core/modules.js'
 import { allAppKeys } from '../core/storage.js'
 
@@ -15,15 +15,23 @@ export default function FirstSyncSheet() {
   const [dropDemo, setDropDemo] = useState(true)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const owner = syncOwner()
+  const ownerMismatch = Boolean(owner && user && owner !== user.id)
   const demo = hasDemoData()
   const localCount = allAppKeys().filter((k) => !k.startsWith('rafeqi:core:')).length
 
   useEffect(() => {
-    if (!pendingFirstSync || !user) return
+    if (!pendingFirstSync || !user || ownerMismatch) return
     supabase.from('records').select('id', { count: 'exact', head: true }).then(({ count, error }) => setRemoteCount(error ? 0 : count || 0))
-  }, [pendingFirstSync, user])
+  }, [pendingFirstSync, user, ownerMismatch])
 
   if (!pendingFirstSync || !user || deferred) return null
+  if (ownerMismatch) return (
+    <Sheet open title="بيانات جهاز مرتبطة بحساب آخر" onClose={() => setDeferred(true)}>
+      <p role="alert" className="text-sm text-ink/70 mb-4">لن تُرفع أو تُحذف بيانات الحساب السابق. سجّل خروجك من الحساب الحالي ثم ادخل بالحساب السابق واختر تسجيل الخروج منه قبل مزامنة حساب مختلف.</p>
+      <Button className="w-full" onClick={() => setDeferred(true)}>حسنًا</Button>
+    </Sheet>
+  )
   const go = async (mode) => {
     setBusy(true); setErr('')
     try { await startFirstSync(user, mode, { dropDemo }); firstSyncDone() } catch (e) { setErr(e?.message || 'تعذّرت المزامنة') } finally { setBusy(false) }

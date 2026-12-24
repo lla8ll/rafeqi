@@ -12,7 +12,7 @@ vi.mock('./supabase.js', () => ({
   cloudEnabled: true,
   supabase: {
     from: () => ({
-      select() { return this }, order() { return this }, limit: async () => ({ data: [] }), upsert: cloud.write,
+      select() { return this }, eq() { return this }, order() { return this }, limit: async () => ({ data: [] }), upsert: cloud.write,
     }),
     storage: { from: () => ({
       list: async () => ({ data: [{ id: 'remote', name: 'old' }] }),
