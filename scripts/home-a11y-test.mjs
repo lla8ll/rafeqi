@@ -15,6 +15,23 @@ try {
   await map.waitFor()
   await page.locator('[data-testid="subs-widget"]').waitFor()
   await page.locator('[data-testid="tasks-widget"]').waitFor()
+  const directory = page.getByRole('region', { name: 'أقسامي' })
+  const categories = directory.locator('button[aria-haspopup="dialog"]')
+  assert.equal(await categories.count(), 8)
+  const paths = []
+  for (const category of await categories.all()) {
+    await category.click()
+    const dialog = page.getByRole('dialog')
+    paths.push(...await dialog.getByRole('link').evaluateAll(links => links.map(link => link.pathname)))
+    await page.keyboard.press('Escape')
+    await dialog.waitFor({ state: 'hidden' })
+  }
+  assert.equal(paths.length, 32)
+  assert.equal(new Set(paths).size, paths.length)
+  const search = directory.getByRole('searchbox')
+  await search.fill('اذكاري')
+  assert.equal(await directory.getByRole('link', { name: 'أذكاري' }).getAttribute('href'), '/adhkar')
+  await search.clear()
   const defects = []
   const nested = await map.locator('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])').count()
   if (nested) defects.push(`Map button has ${nested} nested interactive elements`)

@@ -1,8 +1,9 @@
 import { Suspense, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Settings, FlaskConical, X, UserRound } from 'lucide-react'
+import { Settings, FlaskConical, X, UserRound, Search, ChevronLeft, CalendarDays,
+  HeartPulse, Wallet, MoonStar, House, Compass, BookOpen, FolderOpen, LayoutGrid } from 'lucide-react'
 import { useAuth } from '../../core/auth.jsx'
-import { IconButton, Button, Card, brandAccent } from '../../components/ui.jsx'
+import { IconButton, Button, Card, Input, Sheet, brandAccent } from '../../components/ui.jsx'
 import { useEnabledModules, clearDemoData, hasDemoData } from '../../core/modules.js'
 import { notifyAll, useStore } from '../../core/storage.js'
 import { fmtDate, fmtHijri, greeting } from '../../core/format.js'
@@ -60,17 +61,7 @@ export default function HomePage() {
             </div>
           </Card>
         )}
-        <h2 className="font-extrabold pt-1">أقسامي</h2>
-        <div className="grid grid-cols-4 gap-2">
-          {tiles.map((m) => (
-            <Link key={m.id} to={firstPath(m)} className="block">
-              <Card className="p-2 py-3 flex flex-col items-center gap-1.5 text-center active:scale-95 transition h-full">
-                <span className="grid place-items-center size-12 rounded-2xl text-white shadow-sm" style={{ background: brandAccent(m.color) }}><m.icon size={24} /></span>
-                <span className="text-xs font-extrabold leading-tight">{m.title}</span>
-              </Card>
-            </Link>
-          ))}
-        </div>
+        <SectionDirectory tiles={tiles} />
         {backupDue && (
           <Card className="p-3.5 flex items-center gap-3 border-amber-100 bg-amber-50">
             <p className="flex-1 text-sm font-bold text-amber-900">{lastBackup ? 'مرّ أكثر من شهر على آخر نسخة احتياطية مشفّرة.' : 'لم تصدّر نسخة احتياطية مشفّرة بعد — بياناتك على هذا الجهاز.'}</p>
@@ -83,5 +74,87 @@ export default function HomePage() {
         {half.length > 0 && <div className="grid grid-cols-2 gap-3">{half.map((m) => <Suspense key={m.id} fallback={<div className="h-28 rounded-3xl bg-sand-100 animate-pulse" role="status" aria-label="جارٍ التحميل" />}><m.homeWidget module={m} /></Suspense>)}</div>}
       </main>
     </div>
+  )
+}
+
+const categories = [
+  { title: 'يومي', icon: CalendarDays, ids: ['agenda', 'tasks', 'appointments', 'focus'] },
+  { title: 'صحتي وأهدافي', icon: HeartPulse, ids: ['health', 'habits', 'goals', 'wishlist'] },
+  { title: 'مالي', icon: Wallet, ids: ['finance', 'invoices', 'subscriptions', 'debts', 'huqooq'] },
+  { title: 'ديني', icon: MoonStar, ids: ['sakina', 'prayer', 'adhkar', 'zakat'] },
+  { title: 'بيتي وعائلتي', icon: House, ids: ['family', 'occasions', 'kitchen', 'homecare'] },
+  { title: 'سفري وتنقّلي', icon: Compass, ids: ['places', 'travel', 'packing', 'vehicles'] },
+  { title: 'معرفتي', icon: BookOpen, ids: ['readings', 'flashcards', 'watch', 'links'] },
+  { title: 'وثائقي وأدواتي', icon: FolderOpen, ids: ['documents', 'cv', 'tools'] },
+]
+
+function groupTiles(tiles) {
+  const remaining = new Map(tiles.map(m => [m.id, m]))
+  const groups = categories.map(({ title, icon, ids }) => {
+    const items = ids.map(id => remaining.get(id)).filter(Boolean)
+    items.forEach(m => remaining.delete(m.id))
+    return { title, icon, items }
+  })
+  if (remaining.size) groups.push({ title: 'أقسام أخرى', icon: LayoutGrid, items: [...remaining.values()] })
+  return groups.filter(group => group.items.length)
+}
+
+const normalize = value => value.trim().replace(/[ً-ٟـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه')
+
+function SectionLinks({ items }) {
+  return (
+    <Card className="divide-y divide-sand-200">
+      {items.map(m => (
+        <Link key={m.id} to={firstPath(m)} className="flex items-center gap-3 p-3 font-bold hover:bg-sand-100 first:rounded-t-2xl last:rounded-b-2xl">
+          <span className="grid place-items-center size-10 rounded-xl text-white" style={{ background: brandAccent(m.color) }}>
+            <m.icon size={21} />
+          </span>
+          {m.title}
+          <ChevronLeft className="ms-auto text-ink/60" size={18} />
+        </Link>
+      ))}
+    </Card>
+  )
+}
+
+function SectionDirectory({ tiles }) {
+  const [selected, setSelected] = useState(null)
+  const [query, setQuery] = useState('')
+  const groups = groupTiles(tiles)
+  const active = groups.find(group => group.title === selected)
+  const term = normalize(query)
+  const results = term && tiles.filter(m => normalize(m.title).includes(term))
+  if (!tiles.length) return null
+
+  return (
+    <section aria-labelledby="sections-title" className="space-y-3 pt-3">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="sections-title" className="font-extrabold">أقسامي</h2>
+        <div className="relative w-3/5 max-w-64">
+          <Search size={17} className="absolute start-3 top-1/2 -translate-y-1/2 text-ink/60 pointer-events-none" />
+          <Input type="search" aria-label="ابحث عن قسم" placeholder="ابحث عن قسم" className="ps-9" value={query} onChange={e => setQuery(e.target.value)} />
+        </div>
+      </div>
+      {term ? (
+        results.length ? <SectionLinks items={results} /> : <p role="status" className="text-center py-4 text-ink/60">لم نجد قسمًا بهذا الاسم</p>
+      ) : (
+        <div className="grid grid-cols-2 gap-2.5">
+          {groups.map(({ title, icon: Icon, items }) => (
+            <button key={title} type="button" aria-haspopup="dialog" onClick={() => setSelected(title)}
+              className="brand-card rounded-2xl bg-white border border-sand-200/70 flex items-center gap-1.5 p-2 sm:p-4 sm:gap-3 text-start hover:border-maroon-300 active:scale-[.98] transition">
+              <span className="grid place-items-center size-9 sm:size-11 shrink-0 rounded-xl bg-maroon-50 text-maroon-700"><Icon size={21} /></span>
+              <span>
+                <span className="block text-sm sm:text-base font-extrabold">{title}</span>
+                <span className="block text-xs text-ink/60 mt-0.5">{items.length === 1 ? 'قسم واحد' : items.length === 2 ? 'قسمان' : items.length + ' أقسام'}</span>
+              </span>
+              <ChevronLeft size={16} className="hidden min-[420px]:block ms-auto shrink-0 text-ink/60" />
+            </button>
+          ))}
+        </div>
+      )}
+      <Sheet open={!!active} title={active?.title} onClose={() => setSelected(null)}>
+        {active && <SectionLinks items={active.items} />}
+      </Sheet>
+    </section>
   )
 }
