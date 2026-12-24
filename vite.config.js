@@ -18,7 +18,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'theme-init.js'],
       manifest: {
         name: 'رفيقي — نظّم حياتك',
         short_name: 'رفيقي',
@@ -29,8 +29,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#fff8f1',
-        theme_color: '#7a1f2b',
+        background_color: '#F5F7FF',
+        theme_color: '#101C42',
         // استقبال روابط من مشاركة أندرويد (يتطلب تثبيت PWA): تصل إلى /links?url=&title=&text=
         // وتُعرض ورقة حفظ معبّأة لا يُحفظ منها شيء إلا بتأكيد المستخدم.
         share_target: {
@@ -42,11 +42,12 @@ export default defineConfig({
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icons/icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
           { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/privacy\.html$/, /^\/\.well-known\//],
         runtimeCaching: [

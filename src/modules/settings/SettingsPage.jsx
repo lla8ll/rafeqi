@@ -3,7 +3,7 @@ import { Settings, Download, Upload, FlaskConical, Trash2, Smartphone, KeyRound,
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../core/auth.jsx'
 import { SyncBadge } from '../account/AccountPage.jsx'
-import { Page, Card, Button, Field, Input, Toast, cx } from '../../components/ui.jsx'
+import { Page, Card, Button, Field, Input, Toast, cx, brandAccent } from '../../components/ui.jsx'
 import EncryptedBackup from './EncryptedBackup.jsx'
 import { allModules, isEnabled, useModuleToggles, clearDemoData, seedDemoData } from '../../core/modules.js'
 import { exportBackup, importBackup, wipeAll, notifyAll, useStore, writeJSON } from '../../core/storage.js'
@@ -128,7 +128,7 @@ export default function SettingsPage() {
       <Card className="divide-y divide-sand-100 mb-4">
         {allModules.filter((m) => !m.core).map((m) => (
           <div key={m.id} className="flex items-center gap-3 p-3">
-            <span className="grid place-items-center size-10 rounded-xl text-white shrink-0" style={{ background: m.color }}><m.icon size={20} /></span>
+            <span className="grid place-items-center size-10 rounded-xl text-white shrink-0" style={{ background: brandAccent(m.color) }}><m.icon size={20} /></span>
             <div className="flex-1 min-w-0">
               <p className="font-extrabold">{m.title} <span className="text-[11px] text-ink/40 font-normal" dir="ltr">{m.id}</span></p>
               <p className="text-xs text-ink/55 line-clamp-2">{m.description}</p>

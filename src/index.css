@@ -6,28 +6,30 @@
 
 @theme {
   --font-sans: "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --color-maroon-50: #fbf1f2;
-  --color-maroon-100: #f5dde0;
-  --color-maroon-200: #e9b6bd;
-  --color-maroon-300: #d78893;
-  --color-maroon-500: #a83445;
-  --color-maroon-600: #8e2737;
-  --color-maroon-700: #7a1f2b;
-  --color-maroon-800: #5e1520;
-  --color-maroon-900: #400e16;
-  --color-ember-50: #fff6ec;
-  --color-ember-100: #ffe8cc;
-  --color-ember-200: #ffd19a;
+  /* Legacy utility names remain aliases so all modules inherit the brand safely. */
+  --color-maroon-50: #eef1ff;
+  --color-maroon-100: #dfe6ff;
+  --color-maroon-200: #bfc9ff;
+  --color-maroon-300: #8999e4;
+  --color-maroon-500: #5146bf;
+  --color-maroon-600: #3e3aae;
+  --color-maroon-700: #30318c;
+  --color-maroon-800: #22286d;
+  --color-maroon-900: #07112e;
+  /* Sunrise remains a Rafeqi-specific warm accent, not the primary UI color. */
+  --color-ember-50: #fff7ec;
+  --color-ember-100: #ffebce;
+  --color-ember-200: #ffd99d;
   --color-ember-300: #ffb35f;
   --color-ember-400: #fb9435;
-  --color-ember-500: #f2711c;
-  --color-ember-600: #d85a10;
-  --color-ember-700: #a64106;
-  --color-ember-800: #873304;
-  --color-sand-50: #fffaf4;
-  --color-sand-100: #fff3e6;
-  --color-sand-200: #f6e4d0;
-  --color-ink: #2b1a1c;
+  --color-ember-500: #d85a10;
+  --color-ember-600: #ad4509;
+  --color-ember-700: #963b07;
+  --color-ember-800: #773006;
+  --color-sand-50: #f5f7ff;
+  --color-sand-100: #eaf0fc;
+  --color-sand-200: #cbd6ec;
+  --color-ink: #101c42;
 }
 
 :root {
@@ -37,6 +39,16 @@
   --safe-right: env(safe-area-inset-right, 0px);
   --nav-h: 64px;
   color-scheme: light;
+  --brand-navy: #07112e;
+  --brand-surface: #101c42;
+  --brand-cyan: #00d8f5;
+  --brand-blue: #087bff;
+  --brand-violet: #7440f5;
+  --brand-magenta: #e600d7;
+  --brand-muted: #455674;
+  --brand-focus: #006a86;
+  --brand-control-border: #7585a9;
+  --brand-card-shadow: 0 1px 3px rgb(16 28 66 / .06), 0 5px 14px rgb(16 28 66 / .035);
 }
 
 html, body, #root { height: 100%; }
@@ -65,7 +77,7 @@ input, textarea, select { font-size: 16px; }
 .no-scrollbar { scrollbar-width: none; }
 
 /* Leaflet */
-.leaflet-container { font-family: var(--font-sans); background: #f1e9df; }
+.leaflet-container { font-family: var(--font-sans); background: #dfe9f5; }
 .leaflet-control-attribution { font-size: 10px; }
 .rafeqi-pin { background: none; border: none; }
 .rafeqi-pin .pin {
@@ -87,37 +99,70 @@ input, textarea, select { font-size: 16px; }
 /* ===== الوضع الليلي ===== */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-sand-50: #171114;
-  --color-sand-100: #261b20;
-  --color-sand-200: #3d2b32;
-  --color-ink: #f3e9e4;
-  --color-maroon-50: #2b161c;
-  --color-maroon-100: #3a1d25;
-  --color-maroon-200: #572b37;
-  --color-maroon-300: #8a4655;
-  --color-ember-50: #2b1d12;
-  --color-ember-100: #3d2817;
-  --color-ember-200: #5a3a1e;
+  --color-sand-50: #07112e;
+  --color-sand-100: #17254b;
+  --color-sand-200: #344569;
+  --color-ink: #f5f7ff;
+  --color-maroon-50: #1d2a57;
+  --color-maroon-100: #253662;
+  --color-maroon-200: #405388;
+  --color-maroon-300: #8298da;
+  --color-ember-50: #32281d;
+  --color-ember-100: #49351f;
+  --color-ember-200: #674a27;
   --color-red-50: #33161a;
   --color-red-100: #471e24;
   --color-emerald-50: #12271f;
   --color-emerald-100: #1a362b;
   --color-amber-50: #2e2210;
   --color-amber-100: #403014;
+  --brand-muted: #a8b8d9;
+  --brand-focus: #00d8f5;
+  --brand-control-border: #8298c7;
+  --brand-card-shadow: 0 2px 10px rgb(0 0 0 / .18);
 }
-[data-theme="dark"] .bg-white { background-color: #21181d; }
-[data-theme="dark"] .bg-white\/95 { background-color: rgb(23 17 20 / .95); }
-[data-theme="dark"] .to-white { --tw-gradient-to: #21181d; }
-[data-theme="dark"] .text-maroon-700 { color: #edaebb; }
-[data-theme="dark"] .text-maroon-600 { color: #e293a1; }
+[data-theme="dark"] .bg-white { background-color: #101c42; }
+[data-theme="dark"] .bg-white\/95 { background-color: rgb(16 28 66 / .97); }
+[data-theme="dark"] .to-white { --tw-gradient-to: #101c42; }
+[data-theme="dark"] .text-maroon-700 { color: #bdd1ff; }
+[data-theme="dark"] .text-maroon-600 { color: #b5c9ff; }
 [data-theme="dark"] .text-ember-600, [data-theme="dark"] .text-ember-700 { color: #ffb35f; }
 [data-theme="dark"] .text-red-700, [data-theme="dark"] .text-red-600 { color: #fda4af; }
 [data-theme="dark"] .text-emerald-700, [data-theme="dark"] .text-emerald-800 { color: #6ee7b7; }
 [data-theme="dark"] .text-amber-700, [data-theme="dark"] .text-amber-800 { color: #fcd34d; }
-[data-theme="dark"] .leaflet-container { background: #1c1518; }
+[data-theme="dark"] .leaflet-container { background: #15264c; }
 [data-theme="dark"] .leaflet-tile { filter: invert(90%) hue-rotate(180deg) brightness(.92) contrast(.9); }
-[data-theme="dark"] .leaflet-control-attribution { background: rgb(23 17 20 / .8); color: #cbb; }
-[data-theme="dark"] .leaflet-control-attribution a { color: #edaebb; }
+[data-theme="dark"] .leaflet-control-attribution { background: rgb(7 17 46 / .85); color: #c2d0ee; }
+[data-theme="dark"] .leaflet-control-attribution a { color: #bdd1ff; }
+
+/* 3bot design system: keep per-section semantic colors, tune common surfaces. */
+.brand-hero {
+  background: radial-gradient(ellipse at 12% 8%, rgb(116 64 245 / .30), transparent 54%),
+    linear-gradient(135deg, #07112e 12%, #101c42 52%, #30318c 100%);
+  border-bottom: 2px solid #00d8f5;
+  box-shadow: 0 6px 22px rgb(8 22 63 / .16);
+}
+.brand-mark { box-shadow: 0 0 0 1px rgb(0 216 245 / .55); }
+.brand-primary { background: linear-gradient(120deg, #30318c, #3e3aae); }
+.brand-primary:hover { background: linear-gradient(120deg, #22286d, #30318c); }
+.brand-quick-add { background: linear-gradient(145deg, #24519e, #43349c 75%); box-shadow: 0 5px 15px rgb(8 123 255 / .26); }
+.brand-quick-add:hover { background: linear-gradient(145deg, #193b7c, #30236d); }
+.brand-card { box-shadow: var(--brand-card-shadow); }
+.brand-nav { box-shadow: 0 -4px 18px rgb(7 17 46 / .06); }
+.brand-field { border-color: var(--brand-control-border); }
+.brand-field:focus { border-color: var(--brand-focus); box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand-focus) 24%, transparent); }
+input::placeholder, textarea::placeholder { color: var(--brand-muted); opacity: 1; }
+/* Secondary labels should stay readable in both modes, rather than fading into cards. */
+.text-ink\/40, .text-ink\/45, .text-ink\/50, .text-ink\/55, .text-ink\/60 { color: var(--brand-muted); }
+[data-theme="dark"] .text-maroon-500 { color: #b5c9ff; }
+[data-theme="dark"] .text-amber-900, [data-theme="dark"] .text-amber-800\/60 { color: #fcd38a; }
+[data-theme="dark"] .bg-ink.text-white { color: #07112e; }
+[data-theme="dark"] .bg-ink.text-white .text-white\/70 { color: #455674; }
+:where(a, button, input, textarea, select, [tabindex]):focus-visible { outline: 2px solid var(--brand-focus) !important; outline-offset: 3px; }
+.brand-hero :focus-visible { outline-color: #00d8f5 !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
 
 /* ===== طباعة السيرة الذاتية (PDF عبر window.print) ===== */
 @media print {

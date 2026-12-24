@@ -1,15 +1,34 @@
-// يولّد أيقونات PWA من public/favicon.svg
+// Generate exact project icon derivatives from immutable supplied source (no redesign).
 import sharp from 'sharp'
-import { mkdirSync, readFileSync } from 'node:fs'
-const svg = readFileSync('public/favicon.svg')
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+const original = readFileSync(new URL('../assets/brand/rafeqi-original.png', import.meta.url))
 mkdirSync('public/icons', { recursive: true })
-await sharp(svg).resize(192, 192).png().toFile('public/icons/icon-192.png')
-await sharp(svg).resize(512, 512).png().toFile('public/icons/icon-512.png')
-// maskable: full-bleed background with the artwork inset in the safe zone
-const inner = await sharp(svg).resize(400, 400).png().toBuffer()
-await sharp({ create: { width: 512, height: 512, channels: 4, background: '#7a1f2b' } })
-  .composite([{ input: inner, top: 56, left: 56 }]).png().toFile('public/icons/icon-maskable-512.png')
-// apple-touch-icon: iOS adds its own rounded corners, so use a square opaque background
-await sharp({ create: { width: 180, height: 180, channels: 4, background: '#7a1f2b' } })
-  .composite([{ input: await sharp(svg).resize(180, 180).png().toBuffer() }]).png().toFile('public/apple-touch-icon.png')
-console.log('icons ok')
+const raster = async size => sharp(original).resize(size, size, { kernel: 'lanczos3', fit: 'contain' }).flatten({ background: '#07112E' }).png({ compressionLevel: 9, adaptiveFiltering: true }).toBuffer()
+const maskable = async size => {
+  // All artwork corners stay inside the maskable 40%-radius safe circle.
+  const innerSize = Math.floor(size * 0.56) // < 0.8 / sqrt(2)
+  const inner = await raster(innerSize)
+  const composited = await sharp({ create: { width: size, height: size, channels: 3, background: '#07112E' } })
+    .composite([{ input: inner, gravity: 'centre' }]).png().toBuffer()
+  return sharp(composited).removeAlpha().png({ compressionLevel: 9, adaptiveFiltering: true }).toBuffer()
+}
+const small = await Promise.all([16, 32].map(raster))
+for (const [i, size] of [16, 32].entries()) writeFileSync(`public/icons/favicon-${size}.png`, small[i])
+for (const size of [96, 192, 512]) writeFileSync(`public/icons/icon-${size}.png`, await raster(size))
+for (const size of [192, 512]) writeFileSync(`public/icons/icon-maskable-${size}.png`, await maskable(size))
+writeFileSync('public/apple-touch-icon.png', await raster(180))
+// Legacy favicon.svg clients receive the new source too; avoid loading the larger asset.
+writeFileSync('public/favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><image width="32" height="32" href="data:image/png;base64,${small[1].toString('base64')}"/></svg>\n`)
+// Standards-compatible ICO container carrying PNG images (16 and 32 pixels).
+const header = Buffer.alloc(6 + 16 * small.length)
+header.writeUInt16LE(1, 2); header.writeUInt16LE(small.length, 4)
+let offset = header.length
+for (const [i, size] of [16, 32].entries()) {
+  const p = 6 + i * 16
+  header[p] = size; header[p + 1] = size
+  header.writeUInt16LE(1, p + 4); header.writeUInt16LE(32, p + 6)
+  header.writeUInt32LE(small[i].length, p + 8); header.writeUInt32LE(offset, p + 12)
+  offset += small[i].length
+}
+writeFileSync('public/favicon.ico', Buffer.concat([header, ...small]))
+console.log('Brand icon derivatives generated; original unchanged')
