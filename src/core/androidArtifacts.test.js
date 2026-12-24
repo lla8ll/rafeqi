@@ -32,6 +32,21 @@ describe('Android TWA artifact verification', () => {
     for (const altered of [{ apkCerts: '' }, { aabCerts: '' }, { aabCerts: aab.replaceAll('AB:', 'CD:') }, { assetlinks: [{ ...testLinks[0], target: { ...testLinks[0].target, sha256_cert_fingerprints: ['CD'.repeat(32)] } }] }])
       expect(() => verifyAndroidArtifacts({ ...correct, ...altered })).toThrow(/certificate/)
   })
+  // AOSP's release checker documents SDK-range signer labels for v3.1 (and legacy #N).
+  it('accepts modern SDK-range signer labels only if every signer has the same certificate', () => {
+    const modern = `Signer (minSdkVersion=24, maxSdkVersion=32) certificate SHA-256 digest: ${fingerprint.toLowerCase()}\nSigner (minSdkVersion=33 (dev release=true), maxSdkVersion=2147483647) certificate SHA-256 digest: ${fingerprint}\n`
+    expect(() => verifyAndroidArtifacts({ ...correct, apkCerts: modern })).not.toThrow()
+    expect(() => verifyAndroidArtifacts({ ...correct, apkCerts: apk + modern })).not.toThrow()
+    expect(() => verifyAndroidArtifacts({ ...correct, apkCerts: modern.replace(fingerprint, 'CD'.repeat(32)) })).toThrow(/certificate/)
+  })
+  it('rejects a malformed certificate signer record even beside a known signer', () => {
+    expect(() => verifyAndroidArtifacts({ ...correct, apkCerts: apk + `Signer (unknown-label) certificate SHA-256 digest: ${fingerprint}\n` })).toThrow(/certificate/)
+    expect(() => verifyAndroidArtifacts({ ...correct, apkCerts: apk + 'Signer #2 certificate SHA-256 digest: not-a-digest\n' })).toThrow(/certificate/)
+  })
+  it('handles leading whitespace and CRLF; does not confuse public key or source stamp with app certificate', () => {
+    const extra = `Signer #1 public key SHA-256 digest: ${'CD'.repeat(32)}\nSource Stamp Signer certificate SHA-256 digest: ${'CD'.repeat(32)}\n`
+    expect(() => verifyAndroidArtifacts({ ...correct, apkCerts: '  ' + apk.replace('\n','\r\n') + extra })).not.toThrow()
+  })
   it('allows a self-consistent debug artifact without treating its cert as production', () => {
     const debug = { ...correct, signing: 'debug', apkCerts: apk.replace(fingerprint.toLowerCase(), 'cd'.repeat(32)), aabCerts: aab.replaceAll('AB', 'CD') }
     expect(() => verifyAndroidArtifacts(debug)).not.toThrow()
