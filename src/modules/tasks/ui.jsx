@@ -378,7 +378,7 @@ export function TasksWidget() {
         </p>
       </button>
       {top.length === 0
-        ? <p className="text-sm text-ink/60">لا مهام مستحقة اليوم — أضف من «مهامي»</p>
+        ? <p className="text-sm text-ink/70">لا مهام مستحقة اليوم — أضف من «مهامي»</p>
         : top.map((t) => (
           <div key={t.id} className="flex items-center gap-2 py-1">
             <Checkbox checked={false} label={t.title} onChange={() => tasks.update(t.id, moveTask(t, 'done'))} />

@@ -112,8 +112,8 @@ export function AppointmentsWidget() {
         <p className="font-extrabold flex items-center gap-1.5 mb-1"><CalendarClock size={18} className="text-teal-700" />الموعد القادم</p>
         {next ? <>
           <p className="font-extrabold text-maroon-700 truncate">{next.title}</p>
-          <p className="text-[11px] text-ink/50">{fmtDate(next.date, { weekday: 'short', day: 'numeric', month: 'short' })} · {next.time}</p>
-        </> : <p className="text-[11px] text-ink/50">لا توجد مواعيد</p>}
+          <p className="text-[11px] text-ink/70">{fmtDate(next.date, { weekday: 'short', day: 'numeric', month: 'short' })} · {next.time}</p>
+        </> : <p className="text-[11px] text-ink/70">لا توجد مواعيد</p>}
       </Card>
     </button>
   )

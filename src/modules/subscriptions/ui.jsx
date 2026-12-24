@@ -260,7 +260,7 @@ export function SubscriptionsWidget() {
         </p>
         {next
           ? <p className="text-sm">أقرب تجديد: <b>{next.icon} {next.service}</b> · {fmtDate(next.nextRenewal)} ({daysLabel(next.daysLeft)}) · {fmtMoney(next.amount, currency)}</p>
-          : <p className="text-sm text-ink/60">لا اشتراكات نشطة — أضف أول خدمة مدفوعة</p>}
+          : <p className="text-sm text-ink/70">لا اشتراكات نشطة — أضف أول خدمة مدفوعة</p>}
       </Card>
     </button>
   )

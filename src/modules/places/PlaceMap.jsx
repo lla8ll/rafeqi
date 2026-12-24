@@ -52,15 +52,15 @@ export default function PlaceMap({ places = [], me, onSelect, onPick, picked, cl
   }, [])
   return (
     <div className={`relative overflow-hidden rounded-2xl border border-sand-200 isolate ${className}`} dir="ltr">
-      <MapContainer center={center} zoom={12} className="size-full" zoomControl={interactive} dragging={interactive} scrollWheelZoom={interactive} touchZoom={interactive} doubleClickZoom={interactive} attributionControl>
+      <MapContainer center={center} zoom={12} className="size-full" zoomControl={interactive} dragging={interactive} scrollWheelZoom={interactive} touchZoom={interactive} doubleClickZoom={interactive} keyboard={interactive} attributionControl>
         <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' />
         <Resize />
         {fit && <Fit points={picked ? [picked] : places} me={me} />}
         {places.map((p) => (
-          <Marker key={p.id} position={[p.lat, p.lng]} icon={pinIcon(p.status, catOf(p.category).emoji)} eventHandlers={{ click: () => onSelect?.(p) }} />
+          <Marker key={p.id} position={[p.lat, p.lng]} icon={pinIcon(p.status, catOf(p.category).emoji)} interactive={interactive} keyboard={interactive} eventHandlers={{ click: () => onSelect?.(p) }} />
         ))}
-        {picked && <Marker position={[picked.lat, picked.lng]} icon={pinIcon('pick', '✓')} />}
-        {me && !me.fallback && <Marker position={[me.lat, me.lng]} icon={meIcon} interactive={false} />}
+        {picked && <Marker position={[picked.lat, picked.lng]} icon={pinIcon('pick', '✓')} interactive={interactive} keyboard={interactive} />}
+        {me && !me.fallback && <Marker position={[me.lat, me.lng]} icon={meIcon} interactive={false} keyboard={false} />}
         {onPick && <ClickToPick onPick={onPick} />}
       </MapContainer>
     </div>

@@ -288,7 +288,7 @@ export function CvWidget() {
       <Card className="p-3 h-full">
         <p className="font-extrabold flex items-center gap-1.5 mb-1"><FileUser size={18} className="text-blue-600" />سيرتي</p>
         <p className="text-2xl font-extrabold text-maroon-700">{progress(cv)}%</p>
-        <p className="text-[11px] text-ink/50">{apps.items.filter((a) => a.status === 'interview').length} مقابلات · {apps.items.length} تقديمات</p>
+        <p className="text-[11px] text-ink/70">{apps.items.filter((a) => a.status === 'interview').length} مقابلات · {apps.items.length} تقديمات</p>
       </Card>
     </button>
   )

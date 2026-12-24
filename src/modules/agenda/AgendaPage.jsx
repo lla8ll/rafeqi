@@ -173,7 +173,7 @@ export function AgendaWidget() {
         <div key={t.id} className="flex items-center gap-2 py-1.5 border-t border-sand-100 first-of-type:border-0">
           <Checkbox checked={false} onChange={() => tasks.update(t.id, { done: true })} label={t.title} />
           <span className="flex-1 text-sm font-bold truncate">{t.title}</span>
-          <span className={cx('text-[11px]', t.due && t.due < todayISO() ? 'text-red-600 font-bold' : 'text-ink/50')}>{t.due ? fmtShortDate(t.due) : ''}</span>
+          <span className={cx('text-[11px]', t.due && t.due < todayISO() ? 'text-red-600 font-bold' : 'text-ink/70')}>{t.due ? fmtShortDate(t.due) : ''}</span>
         </div>
       ))}
       {due.length === 0 && <p className="text-sm text-ink/50 py-2">لا توجد مهام مفتوحة 🎉</p>}

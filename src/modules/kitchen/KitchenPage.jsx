@@ -153,7 +153,7 @@ export function KitchenWidget() {
       <Card className="p-3 h-full">
         <p className="font-extrabold flex items-center gap-1.5 mb-1"><ShoppingBasket size={18} className="text-ember-600" />المشتريات</p>
         <p className="text-2xl font-extrabold text-maroon-700">{open.length}</p>
-        <p className="text-[11px] text-ink/50 truncate">{open.slice(0, 3).map((i) => i.name).join('، ') || 'القائمة فارغة'}</p>
+        <p className="text-[11px] text-ink/70 truncate">{open.slice(0, 3).map((i) => i.name).join('، ') || 'القائمة فارغة'}</p>
       </Card>
     </button>
   )

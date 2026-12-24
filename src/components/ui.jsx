@@ -40,7 +40,7 @@ export function Card({ className, children, ...p }) {
 export function Button({ variant = 'primary', size = 'md', className, children, ...p }) {
   const v = {
     primary: 'bg-maroon-700 text-white hover:bg-maroon-800',
-    ember: 'bg-ember-500 text-white hover:bg-ember-600',
+    ember: 'bg-ember-700 text-white hover:bg-ember-800',
     soft: 'bg-maroon-50 text-maroon-700 hover:bg-maroon-100',
     ghost: 'bg-transparent text-ink/80 hover:bg-sand-200',
     outline: 'border border-sand-200 bg-white text-ink hover:bg-sand-100',
