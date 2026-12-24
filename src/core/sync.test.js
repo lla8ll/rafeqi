@@ -2,14 +2,14 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { onSignedOut, startFirstSync, syncNow, stopAutoSync } from './sync.js'
 
 const env = vi.hoisted(() => ({
-  local: new Map(), meta: new Map(), files: new Set(), upload: vi.fn(), pull: vi.fn(), write: vi.fn(),
+  local: new Map(), meta: new Map(), files: new Set(), upload: vi.fn(), pull: vi.fn(), write: vi.fn(), filter: vi.fn(),
 }))
 
 vi.mock('./supabase.js', () => ({
   cloudEnabled: true,
   supabase: {
     from: () => ({
-      select() { return this }, order() { return this }, limit: () => env.pull(), upsert: env.write,
+      select() { return this }, eq(...args) { env.filter(...args); return this }, order() { return this }, limit: () => env.pull(), upsert: env.write,
     }),
     storage: { from: () => ({ list: async () => ({ data: [] }), upload: env.upload }) },
   },
@@ -66,4 +66,37 @@ it('لا يكتب نتيجة سحب متأخرة بعد الخروج', async () 
   await sync
   expect(env.local.get('rafeqi:agenda:tasks')).toBe('["guest"]')
   expect(env.local.has('rafeqi-sync:state')).toBe(false)
+})
+
+
+it('يربط سحب ورفع الصفوف صراحة بصاحب البيانات ولو تغيّر رمز الجلسة', async () => {
+  await startFirstSync({ id: 'owner-a' }, 'upload')
+  expect(env.filter).toHaveBeenCalledWith('user_id', 'owner-a')
+  const rows = env.write.mock.calls.flatMap(([items]) => items)
+  expect(rows.length).toBeGreaterThan(0)
+  expect(rows.every(r => r.user_id === 'owner-a')).toBe(true)
+})
+
+it.each(['upload','cloud'])('يرفض بدء مزامنة حساب مختلف ويحمي البيانات الأصلية في وضع %s', async (mode) => {
+  await startFirstSync({ id: 'owner-a' }, 'upload')
+  const before = new Map(env.local), meta = new Map(env.meta)
+  env.write.mockClear(); env.upload.mockClear()
+  await expect(startFirstSync({ id: 'owner-b' }, mode)).rejects.toThrow()
+  expect(env.local).toEqual(before); expect(env.meta).toEqual(meta)
+  expect(env.write).not.toHaveBeenCalled(); expect(env.upload).not.toHaveBeenCalled()
+})
+
+it('لا يمسح بيانات الضيف عند الخروج قبل اختيار أول مزامنة', async () => {
+  const before = new Map(env.local)
+  await onSignedOut({ keep: false, ownerId: 'account' })
+  expect(env.local).toEqual(before)
+  expect([...env.files]).toEqual(['guest-audio'])
+})
+
+it('لا ينظف بيانات حساب سابق إذا خرج مستخدم مختلف', async () => {
+  await startFirstSync({ id: 'owner-a' }, 'upload')
+  const before = new Map(env.local), meta = new Map(env.meta)
+  await onSignedOut({ keep: false, ownerId: 'owner-b' })
+  expect(env.local).toEqual(before); expect(env.meta).toEqual(meta)
+  expect([...env.files]).toEqual(['guest-audio'])
 })

@@ -86,6 +86,8 @@ async function pull(state, { merge = false } = {}) {
   let changed = false
   for (;;) {
     let q = supabase.from('records').select('id,module,key,payload,updated_at,server_updated_at,deleted')
+      // اقتران الطلب بصاحب البيانات حتى لو تغيّر توكن Supabase في تبويب آخر.
+      .eq('user_id', state.owner)
       .order('server_updated_at', { ascending: true }).order('id', { ascending: true }).limit(PAGE)
     // مؤشر مركّب (وقت + id) حتى لا تضيع صفوف متساوية الوقت عند حدود الصفحات
     const cur = typeof state.cursor === 'string' ? { t: state.cursor, id: null } : state.cursor
@@ -157,7 +159,7 @@ async function push(state) {
     if (raw != null) { try { payload = JSON.parse(raw) } catch { payload = raw } }
     const t = Math.max(mt[fk] || Date.now(), (b?.t || 0) + 1)
     const { module, key } = splitKey(fk)
-    rows.push({ module, key, payload, deleted: raw == null, updated_at: new Date(t).toISOString() })
+    rows.push({ user_id: state.owner, module, key, payload, deleted: raw == null, updated_at: new Date(t).toISOString() })
     hashes[`${module}\u0000${key}`] = { fk, h, t }
   }
   for (let i = 0; i < rows.length; i += 100) {
@@ -283,7 +285,12 @@ export async function startFirstSync(user, mode, { dropDemo = false } = {}) {
 }
 
 async function startFirstSyncImpl(user, mode, { dropDemo = false } = {}) {
+  const previousOwner = syncOwner()
+  if (!user?.id || (previousOwner && previousOwner !== user.id)) {
+    throw new Error('بيانات هذا الجهاز مرتبطة بحساب آخر. سجّل الدخول بالحساب السابق ثم اختر تسجيل الخروج منه قبل بدء مزامنة حساب جديد.')
+  }
   await saveGuestSnapshot()
+  if (syncOwner() !== previousOwner) throw new Error('تغيّر الحساب أثناء تجهيز المزامنة؛ لم تبدأ مزامنة الحساب الجديد.')
   if (mode === 'cloud') {
     for (const k of allAppKeys()) localStorage.removeItem(k)
     // لا نعيد البيانات التجريبية داخل الحساب
@@ -301,6 +308,7 @@ async function startFirstSyncImpl(user, mode, { dropDemo = false } = {}) {
 /** يبدأ المزامنة التلقائية لمستخدم مسجّل (بعد أول مزامنة) */
 let stopAuto = null
 export function startAutoSync(user) {
+  if (!user?.id || syncOwner() !== user.id) { stopAutoSync(); return }
   currentUser = user
   if (stopAuto) return
   let t
@@ -318,13 +326,15 @@ export function startAutoSync(user) {
 export function stopAutoSync() { stopAuto?.(); currentUser = null; setStatus({ phase: 'idle', error: null }) }
 
 /** عند الخروج: keep=true يبقي البيانات كضيف، keep=false يمسح بيانات الحساب ويرجع بيانات الضيف السابقة */
-export async function onSignedOut({ keep }) {
-  return duringSync(() => onSignedOutImpl({ keep }))
+export async function onSignedOut({ keep, ownerId }) {
+  return duringSync(() => onSignedOutImpl({ keep, ownerId }))
 }
 
-async function onSignedOutImpl({ keep }) {
+async function onSignedOutImpl({ keep, ownerId }) {
   const state = readState()
   stopAutoSync()
+  // قبل أول مزامنة لا توجد بيانات حساب على الجهاز، ولا يحق لحساب آخر مسحها.
+  if (!state?.owner || (ownerId && state.owner !== ownerId)) return
   localStorage.removeItem(STATE_KEY)
   if (!keep) {
     const snap = await restoreGuestSnapshot()
