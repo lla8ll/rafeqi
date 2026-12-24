@@ -42,7 +42,7 @@ export default function HomePage() {
               ) : (
                 <Link to="/account" className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-white/15 text-sm font-bold hover:bg-white/25"><UserRound size={16} />دخول</Link>
               ))}
-              <Link to="/settings"><IconButton label="الإعدادات" className="text-white hover:bg-white/10"><Settings size={21} /></IconButton></Link>
+              <Link to="/settings" aria-label="الإعدادات" title="الإعدادات" className="grid place-items-center size-9 rounded-full active:scale-95 text-white hover:bg-white/10"><Settings size={21} /></Link>
             </div>
           </div>
           <p className="mt-5 text-2xl font-extrabold">{greeting()}{profile.name ? ` يا ${profile.name}` : ''} 👋</p>
@@ -74,7 +74,7 @@ export default function HomePage() {
         {backupDue && (
           <Card className="p-3.5 flex items-center gap-3 border-amber-100 bg-amber-50">
             <p className="flex-1 text-sm font-bold text-amber-900">{lastBackup ? 'مرّ أكثر من شهر على آخر نسخة احتياطية مشفّرة.' : 'لم تصدّر نسخة احتياطية مشفّرة بعد — بياناتك على هذا الجهاز.'}</p>
-            <Link to="/settings" className="shrink-0 rounded-xl bg-amber-600 text-white text-sm font-extrabold px-3 py-1.5">صدّر الآن</Link>
+            <Link to="/settings" className="shrink-0 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-sm font-extrabold px-3 py-1.5">صدّر الآن</Link>
             <button type="button" aria-label="تذكير لاحقًا" className="shrink-0 text-amber-800/60 font-bold px-1" onClick={() => { try { localStorage.setItem('rafeqi-backup-reminder-dismissed', JSON.stringify(Date.now())) } catch { /* ignore */ } setBackupDismissed(true) }}>✕</button>
           </Card>
         )}

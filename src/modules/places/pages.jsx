@@ -180,12 +180,14 @@ export function PlacesWidget() {
           <p className="font-extrabold flex items-center gap-1.5"><MapPin size={18} className="text-maroon-600" />خريطتي</p>
           <div className="flex gap-1.5 text-[11px] font-bold">
             <span className="rounded-full bg-maroon-50 text-maroon-700 px-2 py-0.5">زرته {visited}</span>
-            <span className="rounded-full bg-ember-50 text-ember-600 px-2 py-0.5">أريد زيارته {items.length - visited}</span>
+            <span className="rounded-full bg-ember-50 text-ember-700 px-2 py-0.5">أريد زيارته {items.length - visited}</span>
           </div>
         </div>
-        <button className="block w-full" onClick={() => nav('/places')} aria-label="فتح أماكني">
-          <PlaceMap places={items} className="h-36 pointer-events-none" interactive={false} />
-        </button>
+        <div className="relative isolate">
+          <PlaceMap places={items} className="h-36" interactive={false} />
+          {/* زر مستقل فوق المعاينة، يترك نسبة الخريطة وروابطها في الأسفل قابلة للوصول. */}
+          <button type="button" className="absolute inset-x-0 top-0 bottom-5 z-10 rounded-t-2xl focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-maroon-600" onClick={() => nav('/places')} aria-label="فتح أماكني" />
+        </div>
         {unrated > 0 && <p className="text-xs text-ember-600 font-bold mt-2">⭐ لديك {unrated} أماكن بدون تقييم</p>}
       </Card>
       <button onClick={() => setPickOpen(true)} className="w-full text-start">
