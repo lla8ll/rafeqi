@@ -58,9 +58,27 @@ jobs:
         run: |
           export BUBBLEWRAP_KEYSTORE_PASSWORD="${BUBBLEWRAP_KEYSTORE_PASSWORD:-$KEYSTORE_PASSWORD}"
           export BUBBLEWRAP_KEY_PASSWORD="${BUBBLEWRAP_KEY_PASSWORD:-$KEY_PASSWORD}"
+          cp twa-manifest.json "$RUNNER_TEMP/twa-source-manifest.json"
           bubblewrap update --skipVersionUpgrade
           bubblewrap doctor
           bubblewrap build --skipPwaValidation
+      - name: Verify Android artifact identity
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          SDK_PATH="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          AAPT2="$(find "$SDK_PATH/build-tools" -maxdepth 2 -type f -name aapt2 | sort -V | tail -n 1)"
+          test -x "$AAPT2"
+          APKSIGNER="$(dirname "$AAPT2")/apksigner"
+          test -x "$APKSIGNER"
+          test -s app-release-signed.apk
+          test -s app-release-bundle.aab
+          "$AAPT2" dump badging app-release-signed.apk > "$RUNNER_TEMP/apk-badging.txt"
+          "$APKSIGNER" verify --print-certs app-release-signed.apk > "$RUNNER_TEMP/apk-certs.txt"
+          jarsigner -verify app-release-bundle.aab > "$RUNNER_TEMP/aab-verify.txt"
+          grep -F 'jar verified.' "$RUNNER_TEMP/aab-verify.txt"
+          keytool -printcert -jarfile app-release-bundle.aab > "$RUNNER_TEMP/aab-certs.txt"
+          node scripts/verify-android-artifacts.mjs "$RUNNER_TEMP/twa-source-manifest.json" public/.well-known/assetlinks.json "$RUNNER_TEMP/apk-badging.txt" "$RUNNER_TEMP/apk-certs.txt" "$RUNNER_TEMP/aab-certs.txt" "$SIGNING"
       - name: Upload artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -68,4 +86,4 @@ jobs:
           path: |
             app-release-bundle.aab
             app-release-signed.apk
-          if-no-files-found: warn
+          if-no-files-found: error

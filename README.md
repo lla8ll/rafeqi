@@ -286,7 +286,7 @@ npx vercel --prod   # إنتاج
 
 ## أندرويد (TWA / Google Play)
 
-يُغلَّف الموقع كما هو كـ Trusted Web Activity (الحزمة `com.threebot.rafeqi`، إعداد Bubblewrap في `twa-manifest.json`) فتصل تحديثات الموقع فورًا دون إعادة بناء. البناء بسير عمل `android-twa.yml` اليدوي، وسياسة الخصوصية وملف `/.well-known/assetlinks.json` منشوران. بصمة شهادة مفتاح التوقيع الحقيقية مضبوطة في assetlinks. قبل النشر العام يلزم: حساب Play Console واختباره المغلق، وحفظ مفتاح التوقيع وكلمة مروره بأمان مع نسخة احتياطية.
+يُغلَّف الموقع كما هو كـ Trusted Web Activity (الحزمة `com.threebot.rafeqi`، إعداد Bubblewrap في `twa-manifest.json`) فتصل تحديثات الموقع فورًا دون إعادة بناء. البناء بسير عمل `android-twa.yml` اليدوي، وسياسة الخصوصية وملف `/.well-known/assetlinks.json` منشوران. بصمة شهادة مفتاح التوقيع الحقيقية مضبوطة في assetlinks. يستخدم Bubblewrap مفتاح `appVersion`؛ يبقى `appVersionName` معادلًا له لتوافق كتالوج 3bot، ورمز إصدار الغلاف `appVersionCode` مستقل عن إصدار الويب. تتحقق مهمة البناء من اسم الحزمة والإصدار الفعلي للـ APK وصحة التوقيع وبصمة شهادة APK/AAB قبل رفع ملفات المهمة؛ ولا تنشر إصدار GitHub تلقائيًا. قبل النشر العام يلزم: حساب Play Console واختباره المغلق، وحفظ مفتاح التوقيع وكلمة مروره بأمان مع نسخة احتياطية.
 
 ## حدود معروفة
 
