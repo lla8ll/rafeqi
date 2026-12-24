@@ -32,6 +32,7 @@ import debts from './debts/index.jsx'
 import zakat from './zakat/index.jsx'
 import homecare from './homecare/index.jsx'
 import wishlist from './wishlist/index.jsx'
+import goals from './goals/index.jsx'
 import settings from './settings/index.jsx'
 import account from './account/index.jsx'
 import example from './_example/index.jsx'
@@ -66,6 +67,7 @@ export default [
   zakat, // صدقاتي وزكاتي: حاسبة إرشادية وسجل صدقات (ليست فتوى)
   homecare, // بيتي وصيانتي: أجهزة وضمانات وصيانة دورية وأرقام خدمة
   wishlist, // أمنياتي: مشتريات مؤجلة بقاعدة انتظار وتحويل لحساباتي
+  goals, // أهدافي: خطوات ومهام مرتبطة ومراجعة شهرية
   settings,
   account, // الحساب والمزامنة السحابية (اختياري)
   example, // إضافة مثال (مخفية افتراضيًا)
