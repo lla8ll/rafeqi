@@ -35,6 +35,7 @@ import wishlist from './wishlist/index.jsx'
 import goals from './goals/index.jsx'
 import family from './family/index.jsx'
 import packing from './packing/index.jsx'
+import watch from './watch/index.jsx'
 import settings from './settings/index.jsx'
 import account from './account/index.jsx'
 import example from './_example/index.jsx'
@@ -72,6 +73,7 @@ export default [
   goals, // أهدافي: خطوات ومهام مرتبطة ومراجعة شهرية
   family, // عائلتي: ملفات أفراد وهدايا بخصوصية مشددة
   packing, // تجهيزاتي: قوالب قوائم تجهيز ونسبة جاهزية
+  watch, // مشاهداتي: أفلام ومسلسلات وتتبع حلقات (يدوي بالكامل)
   settings,
   account, // الحساب والمزامنة السحابية (اختياري)
   example, // إضافة مثال (مخفية افتراضيًا)
