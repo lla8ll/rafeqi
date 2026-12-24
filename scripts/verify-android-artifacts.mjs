@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { createHash, X509Certificate } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 
 const fingerprint = value => String(value).replaceAll(':', '').toLowerCase()
@@ -19,29 +20,39 @@ export function validateTwaSource(manifest, assetlinks) {
   return expected
 }
 
-function oneCertificate(text, label, candidate, pattern) {
-  const lines = text.split(/\r?\n/).map(line => line.trim())
-  const records = lines.filter(line => candidate.test(line))
-  const parsed = records.map(line => pattern.exec(line)?.[1])
-  const certs = [...new Set(parsed.filter(Boolean).map(fingerprint))]
-  // Diagnostic counts and label categories only, not raw command stdout or key details.
-  const numbered = records.filter(line => /^Signer #\d+\b/i.test(line)).length
-  const ranged = records.filter(line => /^Signer \(minSdkVersion=/i.test(line)).length
-  const shaLines = lines.filter(line => /SHA-?256/i.test(line)).length
-  console.log(`${label} certificate records=${records.length}, parsed=${parsed.filter(Boolean).length}, distinct=${certs.length}, numbered=${numbered}, sdk-range=${ranged}, SHA-256 labels=${shaLines}`)
-  if (records.length === 0 || parsed.some(value => !value) || certs.length !== 1 || !validFingerprint(certs[0])) throw new Error(`Missing, malformed or ambiguous ${label} artifact certificate`)
-  return certs[0]
+function oneCertificate(output, label) {
+  const value = String(output)
+  const blocks = [...value.matchAll(/-----BEGIN CERTIFICATE-----\s*([A-Za-z0-9+/=\s]+?)\s*-----END CERTIFICATE-----/g)]
+  const begins = (value.match(/-----BEGIN CERTIFICATE-----/g) || []).length
+  const ends = (value.match(/-----END CERTIFICATE-----/g) || []).length
+  console.log(`${label} certificate PEM blocks=${blocks.length}, begins=${begins}, ends=${ends}`)
+  if (!blocks.length || blocks.length !== begins || blocks.length !== ends) throw new Error(`Missing or malformed ${label} certificate PEM`)
+  const certs = new Set(blocks.map(match => {
+    const base64 = match[1].replace(/\s/g, '')
+    const der = Buffer.from(base64, 'base64')
+    if (der.toString('base64') !== base64) throw new Error(`Malformed ${label} certificate base64`)
+    let cert
+    try {
+      cert = new X509Certificate(der)
+    } catch {
+      throw new Error(`Malformed ${label} certificate DER`)
+    }
+    if (!cert.raw.equals(der)) throw new Error(`Malformed ${label} certificate DER`)
+    return createHash('sha256').update(cert.raw).digest('hex')
+  }))
+  console.log(`${label} distinct certificates=${certs.size}`)
+  if (certs.size !== 1) throw new Error(`Ambiguous ${label} artifact certificate`)
+  return [...certs][0]
 }
 
 export function verifyAndroidArtifacts({ manifest, assetlinks, badging, apkCerts, aabCerts, signing }) {
   const expected = validateTwaSource(manifest, assetlinks)
   const info = /^package:\s+name='([^']+)'\s+versionCode='([^']+)'\s+versionName='([^']+)'/m.exec(badging)
   if (!info || info[1] !== manifest.packageId || info[2] !== String(manifest.appVersionCode) || info[3] !== manifest.appVersion) throw new Error('Android package or version does not match source manifest')
-  // AOSP apksigner prints SDK ranges for v3.1 in addition to legacy numbered signer labels.
-  // Source Stamp Signer and public-key digests are not app signing certificates.
-  const apk = oneCertificate(apkCerts, 'APK', /^Signer\b.*\bcertificate SHA-256 digest\b/i,
-    /^Signer (?:#\d+|\(minSdkVersion=\d+(?: \(dev release=true\))?,\s*maxSdkVersion=\d+\)) certificate SHA-256 digest:\s*([a-f0-9:]+)$/i)
-  const aab = oneCertificate(aabCerts, 'AAB', /^SHA-?256\b/i, /^SHA-?256:\s*([a-f0-9:]+)$/i)
+  // Extract verified public X.509 certificates, not tool-specific digest labels.
+  // Additional distinct certificates (including stamps or rotation) fail closed.
+  const apk = oneCertificate(apkCerts, 'APK')
+  const aab = oneCertificate(aabCerts, 'AAB')
   if (!['release', 'debug'].includes(signing) || apk !== aab || (signing === 'release' && !expected.includes(apk))) throw new Error('Artifact certificate does not match signing mode, APK/AAB or assetlinks')
   console.log(`Verified ${signing} artifact: ${manifest.packageId} ${manifest.appVersion} (${manifest.appVersionCode})`)
 }
