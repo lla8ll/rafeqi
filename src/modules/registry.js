@@ -30,6 +30,7 @@ import health from './health/index.jsx'
 import focus from './focus/index.jsx'
 import debts from './debts/index.jsx'
 import zakat from './zakat/index.jsx'
+import homecare from './homecare/index.jsx'
 import settings from './settings/index.jsx'
 import account from './account/index.jsx'
 import example from './_example/index.jsx'
@@ -62,6 +63,7 @@ export default [
   focus, // تركيزي: بومودورو وتنفس موقوت وإحصاء جلسات
   debts, // ديوني وأقساطي: سلف وأقساط ودفعات جزئية (سجل شخصي)
   zakat, // صدقاتي وزكاتي: حاسبة إرشادية وسجل صدقات (ليست فتوى)
+  homecare, // بيتي وصيانتي: أجهزة وضمانات وصيانة دورية وأرقام خدمة
   settings,
   account, // الحساب والمزامنة السحابية (اختياري)
   example, // إضافة مثال (مخفية افتراضيًا)
