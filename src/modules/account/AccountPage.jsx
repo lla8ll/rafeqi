@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { UserRound, Mail, KeyRound, LogIn, UserPlus, Wand2, LogOut, RefreshCw, Cloud, CloudOff, ShieldCheck, Check, AlertTriangle, Trash2 } from 'lucide-react'
 import { Page, Card, Button, Field, Input, Tabs, Toast, Sheet, cx } from '../../components/ui.jsx'
 import { useAuth } from '../../core/auth.jsx'
 import { supabase } from '../../core/supabase.js'
-import { syncNow, useSyncStatus } from '../../core/sync.js'
+import { syncNow, useSyncStatus, startAutoSync, stopAutoSync, syncOwner } from '../../core/sync.js'
+import { duringRestore } from '../../core/restoreGate.js'
 import { useStore } from '../../core/storage.js'
 import { arError } from './authErrors.js'
 import { saveProfileName } from './profileName.js'
+import { AccountDeletionError, deleteOwnCloudAccount } from './deleteOwnAccount.js'
 
 const redirect = (path = '/account') => `${window.location.origin}${path}`
 
@@ -153,6 +155,7 @@ function AccountArea() {
   const [delConfirm, setDelConfirm] = useState('')
   const [delPassword, setDelPassword] = useState('')
   const [delBusy, setDelBusy] = useState(false)
+  const deletionRunning = useRef(false)
   const status = useSyncStatus()
   const nav = useNavigate()
   const [localProfile, setLocalProfile] = useStore('core', 'profile', { name: '' })
@@ -180,35 +183,45 @@ function AccountArea() {
   }
 
   const deleteAccount = async () => {
+    if (deletionRunning.current || delConfirm.trim() !== 'حذف' || !delPassword) return
+    deletionRunning.current = true
     setDelBusy(true)
+    let paused = false, accountDeleted = false
     try {
-      // تأكيد الهوية بكلمة المرور قبل أي حذف
-      const { error: authErr } = await supabase.auth.signInWithPassword({ email: user.email, password: delPassword })
-      if (authErr) { setToast('تعذّر تأكيد كلمة المرور'); return }
-      // ١) ملفات Storage
-      const bucket = supabase.storage.from('files')
-      for (let offset = 0; ; offset += 1000) {
-        const { data, error } = await bucket.list(user.id, { limit: 1000, offset })
-        if (error) throw error
-        if (data.length) {
-          const { error: rmErr } = await bucket.remove(data.map((f) => `${user.id}/${f.name}`))
-          if (rmErr) throw rmErr
-        }
-        if (data.length < 1000) break
-      }
-      // ٢) الصفوف (RLS: صفوف المستخدم فقط)
-      const { error: recErr } = await supabase.from('records').delete().eq('user_id', user.id)
-      if (recErr) throw recErr
-      const { error: profErr } = await supabase.from('profiles').delete().eq('id', user.id)
-      if (profErr) throw profErr
-      // ٣) مستخدم Auth نفسه عبر دالة الخادم
-      const { error: rpcErr } = await supabase.rpc('delete_my_account')
-      if (rpcErr) { setToast('حُذفت البيانات وتعذّر إتمام حذف الحساب. تواصل مع الدعم.'); return }
+      // تأكيد الهوية بكلمة المرور قبل أي حذف، والتحقق من بقاء الحساب نفسه.
+      const { data, error: authErr } = await supabase.auth.signInWithPassword({ email: user.email, password: delPassword })
+      if (authErr || data?.user?.id !== user.id) { setToast('تعذّر تأكيد هوية الحساب'); return }
+      // نفس قفل الاستعادة يمنع المزامنة أثناء تنظيف الملفات. لا نمسّ بيانات الجهاز
+      // إلا بعد تأكيد نجاح حذف Auth. onSignedOut ينتظر انتهاء القفل، لذا يُستدعى بعده.
+      await duringRestore(async () => {
+        stopAutoSync()
+        paused = true
+        await deleteOwnCloudAccount(supabase, user.id)
+        accountDeleted = true
+      })
       await signOut({ keep: false })
       nav('/', { replace: true })
-    } catch (e) {
-      setToast(arError(e))
+    } catch (error) {
+      const deletionError = error instanceof AccountDeletionError
+      if (accountDeleted) {
+        setToast('تم حذف الحساب، وتعذّر إنهاء الجلسة على هذا الجهاز. أعد فتح التطبيق.')
+      } else if (deletionError && error.rpcAttempted) {
+        setToast('تعذّر تأكيد حذف الحساب. لم نحذف السجلات مباشرة، وقد تكون بعض الملفات حُذفت. المزامنة متوقفة؛ تحقّق من الحساب قبل إعادة المحاولة.')
+      } else {
+        setToast(deletionError && error.filesMayBeDeleted
+          ? 'تعذّر إكمال تنظيف الملفات وقد تكون بعض الملفات حُذفت. لم نطلب حذف الحساب أو سجلاته. احتفظ بنسخة جهازك.'
+          : 'لم نطلب حذف الحساب أو سجلاته. تحقّق من الاتصال وانتظر انتهاء المزامنة أو الاستعادة ثم أعد المحاولة.')
+        if (paused && syncOwner() === user.id) {
+          // إذا لم نرسل RPC، يمكن استئناف المزامنة للحساب نفسه بعد تنظيف جزئي فاشل.
+          try {
+            const { data, error: sessionError } = await supabase.auth.getSession()
+            if (!sessionError && data?.session?.user?.id === user.id) startAutoSync(user)
+          } catch { /* إعادة فتح التطبيق تستعيد المزامنة عند توفر الحساب */ }
+        }
+      }
     } finally {
+      deletionRunning.current = false
+      setDelPassword('')
       setDelBusy(false)
     }
   }
@@ -227,7 +240,7 @@ function AccountArea() {
         </div>
         <div className="mt-3 flex items-center gap-2 flex-wrap">
           <SyncBadge />
-          <Button size="sm" variant="ghost" onClick={() => syncNow()} disabled={status.phase === 'syncing'}><RefreshCw size={15} />زامن الحين</Button>
+          <Button size="sm" variant="ghost" onClick={() => syncNow()} disabled={delBusy || status.phase === 'syncing'}><RefreshCw size={15} />زامن الحين</Button>
         </div>
         {status.phase === 'error' && status.error && <p className="text-xs text-red-700 mt-2" dir="auto">{status.error}</p>}
       </Card>
@@ -257,15 +270,15 @@ function AccountArea() {
         <Button variant="danger" className="w-full" onClick={() => setDelOpen(true)}><Trash2 size={17} />حذف حسابي نهائيًا</Button>
       </Card>
 
-      <Sheet open={delOpen} onClose={() => setDelOpen(false)} title="تأكيد حذف الحساب">
+      <Sheet open={delOpen} onClose={() => { if (!delBusy) setDelOpen(false) }} title="تأكيد حذف الحساب">
         <p className="text-sm text-ink/70 mb-4">هذا الإجراء لا يمكن التراجع عنه. اكتب <b>حذف</b> وأدخل كلمة مرورك للتأكيد.</p>
-        <Field label="اكتب: حذف"><Input value={delConfirm} onChange={(e) => setDelConfirm(e.target.value)} /></Field>
-        <Field label="كلمة المرور"><Input type="password" dir="ltr" value={delPassword} onChange={(e) => setDelPassword(e.target.value)} /></Field>
+        <Field label="اكتب: حذف"><Input disabled={delBusy} value={delConfirm} onChange={(e) => setDelConfirm(e.target.value)} /></Field>
+        <Field label="كلمة المرور"><Input disabled={delBusy} type="password" dir="ltr" value={delPassword} onChange={(e) => setDelPassword(e.target.value)} /></Field>
         <Button variant="danger" className="w-full" disabled={delBusy || delConfirm.trim() !== 'حذف' || !delPassword} onClick={deleteAccount}>
           {delBusy ? 'جارٍ الحذف…' : 'حذف الحساب وكل البيانات'}
         </Button>
       </Sheet>
-      <Button variant="danger" className="w-full mb-6" onClick={() => setOutOpen(true)}><LogOut size={17} />تسجيل الخروج</Button>
+      <Button variant="danger" className="w-full mb-6" disabled={delBusy} onClick={() => setOutOpen(true)}><LogOut size={17} />تسجيل الخروج</Button>
 
       <Sheet open={outOpen} onClose={() => setOutOpen(false)} title="تسجيل الخروج">
         <p className="text-sm text-ink/70 mb-4">بياناتك محفوظة في حسابك. وش تبي نسوي بالنسخة اللي على هذا الجهاز؟</p>
