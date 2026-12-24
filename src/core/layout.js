@@ -13,7 +13,7 @@ export function useLayout(modules, kind) {
   const index = new Map(options.map(item => [item.id, item]))
   const limit = nav ? 3 : options.length
   const resolve = ids => [...new Set(ids)].map(id => index.get(id)).filter(Boolean).slice(0, limit)
-  const defaults = resolve(nav ? ['/places', '/wishlist', '/nearby'] : ['tasks', 'agenda', 'appointments'])
+  const defaults = resolve(nav ? ['/places', '/agenda', '/appointments'] : ['tasks', 'agenda', 'appointments'])
   const selected = Array.isArray(saved?.ids) ? resolve(saved.ids) : defaults
   return { options, selected, defaults, limit, save: items => save({ ids: items.map(item => item.id) }) }
 }

@@ -1,9 +1,10 @@
+import { createPortal } from 'react-dom'
 import { useState } from 'react'
 import { ArrowUp, ArrowDown, Plus, Minus, SlidersHorizontal, RotateCcw } from 'lucide-react'
 import { useLayout } from '../core/layout.js'
 import { Button, Card, Sheet } from './ui.jsx'
 
-export default function LayoutEditor({ modules, kind, compact = false }) {
+export default function LayoutEditor({ modules, kind, compact = false, inBar = false }) {
   const layout = useLayout(modules, kind)
   const [draft, setDraft] = useState(null)
   const nav = kind === 'shortcuts'
@@ -20,10 +21,18 @@ export default function LayoutEditor({ modules, kind, compact = false }) {
   const action = 'grid place-items-center size-10 shrink-0 rounded-xl text-maroon-700 hover:bg-maroon-50 disabled:opacity-25'
   return (
     <>
+      {inBar ? (
+        <button type="button" aria-label="تعديل اختصارات الشريط" aria-haspopup="dialog"
+          onClick={() => setDraft(layout.selected)}
+          className="flex items-center justify-center gap-1 w-full flex-1 text-xs font-bold text-maroon-700 rounded-xl hover:bg-maroon-50">
+          <SlidersHorizontal size={13} />تعديل
+        </button>
+      ) : (
       <Button variant="soft" aria-label={title} onClick={() => setDraft(layout.selected)}>
         <SlidersHorizontal size={17} />{compact ? 'تخصيص' : title}
       </Button>
-      <Sheet open={draft !== null} title={title} onClose={close} footer={
+      )}
+      {createPortal(<Sheet open={draft !== null} title={title} onClose={close} footer={
         <div className="flex gap-2">
           <Button className="flex-1" onClick={() => { layout.save(items); close() }}>حفظ</Button>
           <Button variant="ghost" onClick={() => setDraft(layout.defaults)}><RotateCcw size={16} />استعادة الافتراضي</Button>
@@ -61,7 +70,7 @@ export default function LayoutEditor({ modules, kind, compact = false }) {
             ))}
           </Card>
         </>}
-      </Sheet>
+      </Sheet>, document.body)}
     </>
   )
 }

@@ -1,3 +1,4 @@
+import LayoutEditor from './LayoutEditor.jsx'
 import { useLayout } from '../core/layout.js'
 import { NavLink } from 'react-router-dom'
 import { Plus } from 'lucide-react'
@@ -20,11 +21,12 @@ export default function BottomNav({ modules, onPlus }) {
     <nav aria-label="التنقل الرئيسي" className="brand-nav print:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-sand-200 pb-safe">
       <div className="relative flex items-stretch h-[var(--nav-h)] max-w-2xl mx-auto px-1">
         <div className="flex flex-1 min-w-0">{items.slice(0, half).map(link)}</div>
-        <div className="w-16 shrink-0 grid place-items-center">
+        <div className="w-16 shrink-0 flex flex-col items-center">
           <button onClick={onPlus} aria-label="إضافة سريعة"
-            className="-mt-7 size-14 rounded-full brand-quick-add text-white grid place-items-center active:scale-95 transition ring-4 ring-sand-50">
-            <Plus size={28} strokeWidth={2.6} />
+            className="-mt-4 size-11 shrink-0 rounded-full brand-quick-add text-white grid place-items-center active:scale-95 transition ring-4 ring-sand-50">
+            <Plus size={24} strokeWidth={2.6} />
           </button>
+          <LayoutEditor modules={modules} kind="shortcuts" inBar />
         </div>
         <div className="flex flex-1 min-w-0">{items.slice(half).map(link)}</div>
       </div>
