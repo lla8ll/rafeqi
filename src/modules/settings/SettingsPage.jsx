@@ -1,3 +1,4 @@
+import LayoutEditor from '../../components/LayoutEditor.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { Settings, Download, Upload, FlaskConical, Trash2, Smartphone, KeyRound, Puzzle, UserRound, ChevronLeft, Sun, Moon, MonitorSmartphone, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -5,7 +6,7 @@ import { useAuth } from '../../core/auth.jsx'
 import { SyncBadge } from '../account/AccountPage.jsx'
 import { Page, Card, Button, Field, Input, Toast, cx, brandAccent } from '../../components/ui.jsx'
 import EncryptedBackup from './EncryptedBackup.jsx'
-import { allModules, isEnabled, useModuleToggles, clearDemoData, seedDemoData } from '../../core/modules.js'
+import { useEnabledModules, allModules, isEnabled, useModuleToggles, clearDemoData, seedDemoData } from '../../core/modules.js'
 import { exportBackup, importBackup, wipeAll, notifyAll, useStore, writeJSON } from '../../core/storage.js'
 import { recordingSupported, speechToTextSupported } from '../agenda/recorder.js'
 import { listQuarantine, clearQuarantine } from '../../core/quarantine.js'
@@ -54,6 +55,7 @@ function DataHealth({ onToast }) {
 }
 
 export default function SettingsPage() {
+  const modules = useEnabledModules()
   const [toggles, setToggles] = useModuleToggles()
   const [profile, setProfile] = useStore('core', 'profile', { name: '' })
   const [toast, setToast] = useState('')
@@ -106,6 +108,11 @@ export default function SettingsPage() {
           </Card>
         </Link>
       )}
+      <h2 className="font-extrabold mb-2">الرئيسية والتنقّل</h2>
+      <Card className="grid gap-2 p-3 mb-5">
+        <LayoutEditor modules={modules} kind="summaryCards" />
+        <LayoutEditor modules={modules} kind="shortcuts" />
+      </Card>
       <h2 className="font-extrabold mb-2 flex items-center gap-1.5"><Moon size={18} />المظهر</h2>
       <Card className="p-3 mb-4">
         <div className="flex gap-1 p-1 bg-sand-100 rounded-2xl" role="radiogroup" aria-label="المظهر">

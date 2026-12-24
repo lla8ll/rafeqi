@@ -8,7 +8,8 @@ import { useEnabledModules, clearDemoData, hasDemoData } from '../../core/module
 import { notifyAll, useStore } from '../../core/storage.js'
 import { fmtDate, fmtHijri, greeting } from '../../core/format.js'
 
-export const firstPath = (m) => `/${(m.routes[0]?.path || m.id).replace(/\/\*$/, '').replace(/\/:.*$/, '')}`
+import { firstPath, useLayout } from '../../core/layout.js'
+import LayoutEditor from '../../components/LayoutEditor.jsx'
 
 export default function HomePage() {
   const modules = useEnabledModules()
@@ -21,9 +22,7 @@ export default function HomePage() {
   })
   const lastBackup = (() => { try { return JSON.parse(localStorage.getItem('rafeqi:core:lastBackupAt') || 'null') } catch { return null } })()
   const backupDue = !backupDismissed && (!lastBackup || Date.now() - lastBackup > 30 * 24 * 60 * 60 * 1000)
-  const widgets = modules.filter((m) => m.homeWidget && m.id !== 'home').sort((a, b) => (a.widgetOrder ?? a.order) - (b.widgetOrder ?? b.order))
-  const full = widgets.filter((m) => m.widgetSize !== 'half')
-  const half = widgets.filter((m) => m.widgetSize === 'half')
+  const { selected: widgets } = useLayout(modules, 'summaryCards')
   const tiles = modules.filter((m) => !m.core && m.navPlacement !== 'hidden')
   return (
     <div className="min-h-full pb-nav">
@@ -69,9 +68,18 @@ export default function HomePage() {
             <button type="button" aria-label="تذكير لاحقًا" className="shrink-0 text-amber-800/60 font-bold px-1" onClick={() => { try { localStorage.setItem('rafeqi-backup-reminder-dismissed', JSON.stringify(Date.now())) } catch { /* ignore */ } setBackupDismissed(true) }}>✕</button>
           </Card>
         )}
-        <h2 className="font-extrabold pt-2">ملخّص يومك</h2>
-        {full.map((m) => <Suspense key={m.id} fallback={<div className="h-28 rounded-3xl bg-sand-100 animate-pulse" role="status" aria-label="جارٍ التحميل" />}><m.homeWidget module={m} /></Suspense>)}
-        {half.length > 0 && <div className="grid grid-cols-2 gap-3">{half.map((m) => <Suspense key={m.id} fallback={<div className="h-28 rounded-3xl bg-sand-100 animate-pulse" role="status" aria-label="جارٍ التحميل" />}><m.homeWidget module={m} /></Suspense>)}</div>}
+        <section aria-label="ملخّص يومك" className="pt-2 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-extrabold text-lg">ملخّص يومك</h2>
+            <LayoutEditor modules={modules} kind="summaryCards" compact />
+          </div>
+          {!widgets.length && <p className="text-sm text-ink/60 text-center">اختر بطاقاتك من «تخصيص»</p>}
+          {widgets.map(m => (
+            <Suspense key={m.id} fallback={<div className="h-28 rounded-3xl bg-sand-100 animate-pulse" role="status" aria-label="جارٍ التحميل" />}>
+              <div data-widget={m.id}><m.homeWidget module={m} /></div>
+            </Suspense>
+          ))}
+        </section>
       </main>
     </div>
   )
