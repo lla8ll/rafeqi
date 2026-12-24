@@ -81,10 +81,10 @@ jobs:
           test -s app-release-signed.apk
           test -s app-release-bundle.aab
           "$AAPT2" dump badging app-release-signed.apk > "$RUNNER_TEMP/apk-badging.txt"
-          "$APKSIGNER" verify --print-certs app-release-signed.apk > "$RUNNER_TEMP/apk-certs.txt"
+          "$APKSIGNER" verify --print-certs-pem app-release-signed.apk > "$RUNNER_TEMP/apk-certs.txt"
           jarsigner -verify app-release-bundle.aab > "$RUNNER_TEMP/aab-verify.txt"
           grep -F 'jar verified.' "$RUNNER_TEMP/aab-verify.txt"
-          keytool -printcert -jarfile app-release-bundle.aab > "$RUNNER_TEMP/aab-certs.txt"
+          keytool -printcert -rfc -jarfile app-release-bundle.aab > "$RUNNER_TEMP/aab-certs.txt"
           node scripts/verify-android-artifacts.mjs "$RUNNER_TEMP/twa-source-manifest.json" public/.well-known/assetlinks.json "$RUNNER_TEMP/apk-badging.txt" "$RUNNER_TEMP/apk-certs.txt" "$RUNNER_TEMP/aab-certs.txt" "$SIGNING"
       - name: Upload artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
