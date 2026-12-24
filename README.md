@@ -1,8 +1,8 @@
 <div dir="rtl" align="center">
 
-<img src="public/icons/icon-192.png" width="110" alt="أيقونة رفيقي">
+<img src="public/icons/icon-192.png" width="120" alt="أيقونة رفيقي الجديدة ضمن الهوية البصرية لعائلة 3bot">
 
-[دليل الهوية البصرية وملفات الأيقونات والتحقق قبل النشر](docs/BRAND-3BOT.md)
+[دليل الهوية البصرية وملفات الأيقونات والتحقق](docs/BRAND-3BOT.md)
 
 # رفيقي · Rafeqi
 
@@ -96,6 +96,36 @@
 
 </div>
 
+<p dir="rtl"><b>الواجهة الحالية v1.5.0 — هوية 3bot الجديدة</b></p>
+
+<p dir="rtl">لقطات حقيقية من <a href="https://rafeqi.vercel.app/">الموقع المنشور</a> في 24 ديسمبر 2026، بعد اعتماد الهوية الجديدة من <a href="https://github.com/lla8ll/rafeqi/commit/e96efa4f373a1e733daf1393161c8c05900b2421">نسخة الإنتاج e96efa4</a>. التُقطت في جلسة ضيف ببيانات العرض التجريبية فقط، دون حساب أو معلومات شخصية.</p>
+
+### الجوال
+
+<table dir="rtl">
+  <tr>
+    <td align="center"><a href="docs/screenshots/rafeqi-mobile-light.webp"><img src="docs/screenshots/rafeqi-mobile-light.webp" width="190" alt="الرئيسية على الجوال في الوضع الفاتح؛ الأيقونة الجديدة وبطاقات الأقسام الملونة"></a><br><sub>الوضع الفاتح — 375 × 812</sub></td>
+    <td align="center"><a href="docs/screenshots/rafeqi-mobile-dark.webp"><img src="docs/screenshots/rafeqi-mobile-dark.webp" width="190" alt="الرئيسية على الجوال في الوضع الليلي؛ خلفية كحلية وأقسام رفيقي"></a><br><sub>الوضع الليلي — 375 × 812</sub></td>
+  </tr>
+</table>
+
+### سطح المكتب
+
+<p align="center">
+  <a href="docs/screenshots/rafeqi-desktop-light.webp"><img src="docs/screenshots/rafeqi-desktop-light.webp" width="720" alt="واجهة رفيقي على سطح المكتب بالوضع الفاتح مع رأس الصفحة والأقسام والتنقل السفلي"></a><br>
+  <sub>الوضع الفاتح — لقطة من شاشة 1440 × 960، محسّنة للعرض</sub>
+</p>
+
+<p align="center">
+  <a href="docs/screenshots/rafeqi-desktop-dark.webp"><img src="docs/screenshots/rafeqi-desktop-dark.webp" width="720" alt="واجهة رفيقي على سطح المكتب بالوضع الليلي مع الألوان الكحلية والنيليّة وبطاقات الأقسام"></a><br>
+  <sub>الوضع الليلي — لقطة من شاشة 1440 × 960، محسّنة للعرض</sub>
+</p>
+
+<details dir="rtl">
+<summary>أرشيف لقطات الإصدارات السابقة (v1.0–v1.2، قبل الهوية الجديدة)</summary>
+
+<p dir="rtl">تُحفظ هذه اللقطات للتوثيق التاريخي ووظائف الأقسام في الإصدارات السابقة؛ لا تمثّل شكل الواجهة الحالية.</p>
+
 <p dir="rtl"><b>v1.2 — الأقسام الجديدة</b></p>
 <table>
   <tr>
@@ -178,6 +208,8 @@
     <td></td>
   </tr>
 </table>
+
+</details>
 
 <div dir="rtl">
 
