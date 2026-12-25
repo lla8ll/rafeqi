@@ -19,7 +19,7 @@
 في لوحة الإدارة ‎/admin‎.**
 
 [![الموقع](https://img.shields.io/badge/الموقع-rafeqi.vercel.app-30318c?style=for-the-badge)](https://rafeqi.vercel.app)
-[![الإصدار](https://img.shields.io/badge/الإصدار-v1.5.0-3e3aae?style=for-the-badge)](https://github.com/lla8ll/rafeqi/releases/tag/v1.5.0)
+[![الإصدار](https://img.shields.io/badge/الإصدار-v2.0.0-3e3aae?style=for-the-badge)](https://github.com/lla8ll/rafeqi/releases/tag/v2.0.0)
 [![CI](https://github.com/lla8ll/rafeqi/actions/workflows/ci.yml/badge.svg)](https://github.com/lla8ll/rafeqi/actions/workflows/ci.yml)
 [![الترخيص](https://img.shields.io/badge/الترخيص-MIT-166534?style=for-the-badge)](LICENSE)
 
@@ -101,7 +101,7 @@
 
 </div>
 
-<p dir="rtl"><b>الواجهة الحالية v1.5.0 — هوية 3bot الجديدة</b></p>
+<p dir="rtl"><b>الواجهة الحالية v2.0.0 — هوية 3bot الجديدة</b></p>
 
 <p dir="rtl">لقطات حقيقية من <a href="https://rafeqi.vercel.app/">الموقع المنشور</a> في 24 ديسمبر 2026، بعد اعتماد الهوية الجديدة من <a href="https://github.com/lla8ll/rafeqi/commit/e96efa4f373a1e733daf1393161c8c05900b2421">نسخة الإنتاج e96efa4</a>. التُقطت في جلسة ضيف ببيانات العرض التجريبية فقط، دون حساب أو معلومات شخصية.</p>
 
@@ -323,9 +323,9 @@ npx vercel --prod   # إنتاج
 
 📘 الدليل الكامل بالأدوات الجاهزة في **[README.ar.md](README.ar.md)**.
 
-## أندرويد (TWA / Google Play)
+## أندرويد (TWA)
 
-يُغلَّف الموقع كما هو كـ Trusted Web Activity (الحزمة `com.threebot.rafeqi`، إعداد Bubblewrap في `twa-manifest.json`) فتصل تحديثات الموقع فورًا دون إعادة بناء. البناء بسير عمل `android-twa.yml` يدويًا أو تلقائيًا عند تغييرات ملفات غلاف أندرويد المحددة فقط في فرع `main`، وسياسة الخصوصية وملف `/.well-known/assetlinks.json` منشوران. بصمة شهادة مفتاح التوقيع الحقيقية مضبوطة في assetlinks. يستخدم Bubblewrap مفتاح `appVersion`؛ يبقى `appVersionName` معادلًا له لتوافق كتالوج 3bot، ورمز إصدار الغلاف `appVersionCode` مستقل عن إصدار الويب. تتحقق مهمة البناء من اسم الحزمة والإصدار الفعلي للـ APK وصحة التوقيع وبصمة شهادة APK/AAB قبل رفع ملفات المهمة؛ ولا تنشر إصدار GitHub تلقائيًا. قبل النشر العام يلزم: حساب Play Console واختباره المغلق، وحفظ مفتاح التوقيع وكلمة مروره بأمان مع نسخة احتياطية.
+يُغلَّف الموقع كما هو كـ Trusted Web Activity (الحزمة `com.threebot.rafeqi`، إعداد Bubblewrap في `twa-manifest.json`) فتصل تحديثات الموقع فورًا دون إعادة بناء، ويعمل بملء الشاشة دون شريط عنوان لأن بصمة شهادة مفتاح التوقيع الثابت منشورة في `/.well-known/assetlinks.json`. إصدار أندرويد موحّد مع إصدار التطبيق: `package.json` و`twa-manifest.json` (`appVersion` و`appVersionName`) و`CHANGELOG.md` كلها عند الرقم نفسه (حاليًا 2.0.0)، و`appVersionCode` رقم متزايد مستقل (حاليًا 3) كما يشترط أندرويد للتحديث فوق المثبّت. البناء بسير عمل `android-twa.yml` يدويًا أو تلقائيًا عند تغييرات ملفات غلاف أندرويد المحددة في فرع `main`، وتتحقق مهمة البناء من اسم الحزمة وإصدار APK الفعلي وتوقيع APK/AAB وبصمتهما مقابل assetlinks قبل رفع ملفات المهمة. النشر الرسمي يكون بتشغيل سير العمل يدويًا من `main` مع `publish_release=true` فيُنشئ وسمًا وإصدار GitHub بملاحظات عربية من `CHANGELOG.md` مرفقًا به APK وAAB موقّعان بمفتاح الإصدار الثابت وملف `SHA256SUMS`؛ ويرفض النشر إن غابت بيانات التوقيع (لا توقيع Debug في الإصدارات). التوزيع عبر إصدارات GitHub فقط، دون Google Play. مفتاح التوقيع وكلمة مروره محفوظان خارج المستودع مع نسخة احتياطية؛ ضياعهما يمنع تحديث التطبيق المثبّت.
 
 ## حدود معروفة
 
@@ -338,7 +338,7 @@ npx vercel --prod   # إنتاج
 
 ## حالة المشروع
 
-الإصدار الحالي v1.5.0، منشور إنتاجيًا على [rafeqi.vercel.app](https://rafeqi.vercel.app)
+الإصدار الحالي v2.0.0، منشور إنتاجيًا على [rafeqi.vercel.app](https://rafeqi.vercel.app)
 من فرع `main`. اكتملت الأقسام الأربعة والعشرون الإضافية ودُمجت ونُشرت،
 و«وصفاتي» تبويب داخل المطبخ و«صحتي» قسم بتبويبات: أدويتي وقياساتي وملفي الصحي
 ومواعيدي الطبية ونومي ومزاجي. حدود الاستعمال المعروفة موثقة في قسم «حدود معروفة» أعلاه.
