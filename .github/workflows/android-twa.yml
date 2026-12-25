@@ -2,6 +2,11 @@ name: android-twa
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Publish a GitHub release (signed APK/AAB + SHA256SUMS) from main'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -18,6 +23,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # contents: write is only for the Publish GitHub release step below.
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -109,3 +117,24 @@ jobs:
             app-release-bundle.aab
             app-release-signed.apk
           if-no-files-found: error
+      - name: Publish GitHub release
+        if: ${{ inputs.publish_release }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then echo "Refusing to publish a release from $GITHUB_REF; run from main."; exit 1; fi
+          if [ "$SIGNING" != "release" ]; then echo "Refusing to publish: signing secrets are missing, so this build is not signed with the fixed release key."; exit 1; fi
+          curl --fail --silent --show-error --max-time 20 --retry 2 "https://rafeqi.vercel.app/.well-known/assetlinks.json" -o "$RUNNER_TEMP/assetlinks-live.json"
+          if ! cmp -s public/.well-known/assetlinks.json "$RUNNER_TEMP/assetlinks-live.json"; then echo "Live assetlinks.json does not match source yet. Rerun after Vercel is READY."; exit 1; fi
+          version="$(node -e "console.log(JSON.parse(require('node:fs').readFileSync('twa-manifest.json','utf8')).appVersion)")"
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "Refusing to publish: release $tag already exists."; exit 1; fi
+          cp app-release-signed.apk "rafeqi-$version.apk"
+          cp app-release-bundle.aab "rafeqi-$version.aab"
+          sha256sum "rafeqi-$version.apk" "rafeqi-$version.aab" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          node scripts/release-notes.mjs "$version" > release-notes.md
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA" --silent
+          gh release create "$tag" "rafeqi-$version.apk" "rafeqi-$version.aab" SHA256SUMS --verify-tag --title "رفيقي rafeqi — الإصدار $version" --notes-file release-notes.md
+

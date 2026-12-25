@@ -19,9 +19,9 @@
     "path": "./android.keystore",
     "alias": "rafeqi"
   },
-  "appVersion": "1.5.0",
-  "appVersionName": "1.5.0",
-  "appVersionCode": 2,
+  "appVersion": "2.0.0",
+  "appVersionName": "2.0.0",
+  "appVersionCode": 3,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://rafeqi.vercel.app/manifest.webmanifest",
