@@ -32,7 +32,7 @@ DO $$ BEGIN IF current_setting('server_version_num')::integer >= 170000 THEN
   EXECUTE 'GRANT MAINTAIN ON public.profiles,public.records,public.app_settings TO authenticated';
   EXECUTE 'GRANT MAINTAIN ON public.app_settings TO anon';
 END IF; END $$;
-\ir ../migrations/20261224211119_least_privilege_public_grants.sql
+\ir ../migrations/20261224211621_least_privilege_public_grants.sql
 -- No unused table-level or direct trigger rights. Required grants remain unchanged.
 DO $$ DECLARE tbl text; privilege text; BEGIN
   FOREACH tbl IN ARRAY array['profiles','records','app_settings'] LOOP
