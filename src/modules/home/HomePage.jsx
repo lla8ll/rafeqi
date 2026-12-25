@@ -86,24 +86,24 @@ export default function HomePage() {
 }
 
 const categories = [
-  { title: 'يومي', icon: CalendarDays, ids: ['agenda', 'tasks', 'appointments', 'focus'] },
-  { title: 'صحتي وأهدافي', icon: HeartPulse, ids: ['health', 'habits', 'goals', 'wishlist'] },
-  { title: 'مالي', icon: Wallet, ids: ['finance', 'invoices', 'subscriptions', 'debts', 'huqooq'] },
-  { title: 'ديني', icon: MoonStar, ids: ['sakina', 'prayer', 'adhkar', 'zakat'] },
-  { title: 'بيتي وعائلتي', icon: House, ids: ['family', 'occasions', 'kitchen', 'homecare'] },
-  { title: 'سفري وتنقّلي', icon: Compass, ids: ['places', 'travel', 'packing', 'vehicles'] },
-  { title: 'معرفتي', icon: BookOpen, ids: ['readings', 'flashcards', 'watch', 'links'] },
-  { title: 'وثائقي وأدواتي', icon: FolderOpen, ids: ['documents', 'cv', 'tools'] },
+  { title: 'يومي', icon: CalendarDays, color: '#2457a6', ids: ['agenda', 'tasks', 'appointments', 'focus'] },
+  { title: 'صحتي وأهدافي', icon: HeartPulse, color: '#a83463', ids: ['health', 'habits', 'goals', 'wishlist'] },
+  { title: 'مالي', icon: Wallet, color: '#047857', ids: ['finance', 'invoices', 'subscriptions', 'debts', 'huqooq'] },
+  { title: 'ديني', icon: MoonStar, color: '#6d3c98', ids: ['sakina', 'prayer', 'adhkar', 'zakat'] },
+  { title: 'بيتي وعائلتي', icon: House, color: '#a34e18', ids: ['family', 'occasions', 'kitchen', 'homecare'] },
+  { title: 'سفري وتنقّلي', icon: Compass, color: '#0e7490', ids: ['places', 'travel', 'packing', 'vehicles'] },
+  { title: 'معرفتي', icon: BookOpen, color: '#4338a0', ids: ['readings', 'flashcards', 'watch', 'links'] },
+  { title: 'وثائقي وأدواتي', icon: FolderOpen, color: '#546078', ids: ['documents', 'cv', 'tools'] },
 ]
 
 function groupTiles(tiles) {
   const remaining = new Map(tiles.map(m => [m.id, m]))
-  const groups = categories.map(({ title, icon, ids }) => {
+  const groups = categories.map(({ ids, ...category }) => {
     const items = ids.map(id => remaining.get(id)).filter(Boolean)
     items.forEach(m => remaining.delete(m.id))
-    return { title, icon, items }
+    return { ...category, items }
   })
-  if (remaining.size) groups.push({ title: 'أقسام أخرى', icon: LayoutGrid, items: [...remaining.values()] })
+  if (remaining.size) groups.push({ title: 'أقسام أخرى', icon: LayoutGrid, color: '#546078', items: [...remaining.values()] })
   return groups.filter(group => group.items.length)
 }
 
@@ -147,10 +147,10 @@ function SectionDirectory({ tiles }) {
         results.length ? <SectionLinks items={results} /> : <p role="status" className="text-center py-4 text-ink/60">لم نجد قسمًا بهذا الاسم</p>
       ) : (
         <div className="grid grid-cols-2 gap-2.5">
-          {groups.map(({ title, icon: Icon, items }) => (
+          {groups.map(({ title, icon: Icon, color, items }) => (
             <button key={title} type="button" aria-haspopup="dialog" onClick={() => setSelected(title)}
               className="brand-card rounded-2xl bg-white border border-sand-200/70 flex items-center gap-1.5 p-2 sm:p-4 sm:gap-3 text-start hover:border-maroon-300 active:scale-[.98] transition">
-              <span className="grid place-items-center size-9 sm:size-11 shrink-0 rounded-xl bg-maroon-50 text-maroon-700"><Icon size={21} /></span>
+              <span className="grid place-items-center size-9 sm:size-11 shrink-0 rounded-xl text-white" style={{ background: brandAccent(color) }}><Icon size={21} /></span>
               <span>
                 <span className="block text-sm sm:text-base font-extrabold">{title}</span>
                 <span className="block text-xs text-ink/60 mt-0.5">{items.length === 1 ? 'قسم واحد' : items.length === 2 ? 'قسمان' : items.length + ' أقسام'}</span>
