@@ -18,11 +18,11 @@ CREATE TABLE storage.objects (bucket_id text, name text, metadata jsonb, PRIMARY
 ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
 GRANT SELECT,INSERT,UPDATE,DELETE ON storage.objects TO authenticated;
 CREATE FUNCTION storage.foldername(name text) RETURNS text[] LANGUAGE sql IMMUTABLE AS $$ SELECT string_to_array(name, '/') $$;
-\ir ../migrations/20261201042200_init_yawmi_sync.sql
+\ir ../migrations/20261201042242_init_yawmi_sync.sql
 \ir ../migrations/20261213070000_delete_my_account.sql
 \ir ../migrations/20261221090000_records_size_limits.sql
 \ir ../migrations/20261222040000_admin_panel.sql
-\ir ../migrations/20261224184000_profiles_insert_hardening.sql
+\ir ../migrations/20261224184321_profiles_insert_hardening.sql
 -- Reproduce actual deployed default-grant surplus, observed from read-only catalog.
 GRANT TRUNCATE, REFERENCES, TRIGGER ON public.profiles,public.records,public.app_settings TO authenticated;
 GRANT DELETE ON public.profiles TO authenticated;
