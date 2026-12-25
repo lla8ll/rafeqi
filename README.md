@@ -1,6 +1,6 @@
 <div dir="rtl" align="center">
 
-<img src="public/icons/icon-192.png" width="120" alt="أيقونة رفيقي الجديدة ضمن الهوية البصرية لعائلة 3bot">
+<img src="public/icons/icon-192.png" width="120" alt="أيقونة رفيقي الجديدة ضمن الهوية البصرية لتطبيقات 3bot">
 
 [دليل الهوية البصرية وملفات الأيقونات والتحقق](docs/BRAND-3BOT.md)
 
@@ -351,7 +351,7 @@ npx vercel --prod   # إنتاج
 
 <div align="center">
 
-**رفيقي** من عائلة **3bot** · صُنع ليكون رفيقك اليومي 🤎
+**رفيقي** أحد تطبيقات **3bot** · صُنع ليكون رفيقك اليومي 🤎
 
 [الموقع](https://rafeqi.vercel.app) · [الإصدارات](https://github.com/lla8ll/rafeqi/releases) · [الخصوصية](https://rafeqi.vercel.app/privacy.html)
 
