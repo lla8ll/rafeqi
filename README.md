@@ -18,13 +18,13 @@
 أولًا، تبدأ فارغة، تدخل النسخة الاحتياطية والمزامنة الاختيارية، ولا يظهر محتواها
 في لوحة الإدارة ‎/admin‎.**
 
-[![الموقع](https://img.shields.io/badge/الموقع-rafeqi.vercel.app-30318c?style=for-the-badge)](https://rafeqi.vercel.app)
+[![الموقع](https://img.shields.io/badge/الموقع-rafeqi.3bot.dev-30318c?style=for-the-badge)](https://rafeqi.3bot.dev)
 [![الإصدار](https://img.shields.io/badge/الإصدار-v2.0.0-3e3aae?style=for-the-badge)](https://github.com/lla8ll/rafeqi/releases/tag/v2.0.0)
 [![CI](https://github.com/lla8ll/rafeqi/actions/workflows/ci.yml/badge.svg)](https://github.com/lla8ll/rafeqi/actions/workflows/ci.yml)
 [![الترخيص](https://img.shields.io/badge/الترخيص-MIT-166534?style=for-the-badge)](LICENSE)
 
-[جرّب التطبيق](https://rafeqi.vercel.app) ·
-[سياسة الخصوصية](https://rafeqi.vercel.app/privacy.html) ·
+[جرّب التطبيق](https://rafeqi.3bot.dev) ·
+[سياسة الخصوصية](https://rafeqi.3bot.dev/privacy.html) ·
 [دليل إضافة قسم](README.ar.md) ·
 [خارطة الطريق والتفاصيل](PROJECT.md)
 
@@ -103,7 +103,7 @@
 
 <p dir="rtl"><b>الواجهة الحالية v2.0.0 — هوية 3bot الجديدة</b></p>
 
-<p dir="rtl">لقطات حقيقية من <a href="https://rafeqi.vercel.app/">الموقع المنشور</a> في 24 ديسمبر 2026، بعد اعتماد الهوية الجديدة من <a href="https://github.com/lla8ll/rafeqi/commit/e96efa4f373a1e733daf1393161c8c05900b2421">نسخة الإنتاج e96efa4</a>. التُقطت في جلسة ضيف ببيانات العرض التجريبية فقط، دون حساب أو معلومات شخصية.</p>
+<p dir="rtl">لقطات حقيقية من <a href="https://rafeqi.3bot.dev/">الموقع المنشور</a> في 24 ديسمبر 2026، بعد اعتماد الهوية الجديدة من <a href="https://github.com/lla8ll/rafeqi/commit/e96efa4f373a1e733daf1393161c8c05900b2421">نسخة الإنتاج e96efa4</a>. التُقطت في جلسة ضيف ببيانات العرض التجريبية فقط، دون حساب أو معلومات شخصية.</p>
 
 ### الجوال
 
@@ -232,7 +232,7 @@
 - حماية البيانات المحلية من التلف وامتلاء المساحة مع حجر للبيانات المشبوهة وبطاقة «سلامة البيانات».
 - إجراءات CI مثبّتة ببصمات SHA، وملفات مفاتيح التوقيع مستبعدة من المستودع.
 
-التفاصيل للمستخدمين في [سياسة الخصوصية](https://rafeqi.vercel.app/privacy.html).
+التفاصيل للمستخدمين في [سياسة الخصوصية](https://rafeqi.3bot.dev/privacy.html).
 
 ## التقنية والمعمارية
 
@@ -338,7 +338,7 @@ npx vercel --prod   # إنتاج
 
 ## حالة المشروع
 
-الإصدار الحالي v2.0.0، منشور إنتاجيًا على [rafeqi.vercel.app](https://rafeqi.vercel.app)
+الإصدار الحالي v2.0.0، منشور إنتاجيًا على [rafeqi.3bot.dev](https://rafeqi.3bot.dev)
 من فرع `main`. اكتملت الأقسام الأربعة والعشرون الإضافية ودُمجت ونُشرت،
 و«وصفاتي» تبويب داخل المطبخ و«صحتي» قسم بتبويبات: أدويتي وقياساتي وملفي الصحي
 ومواعيدي الطبية ونومي ومزاجي. حدود الاستعمال المعروفة موثقة في قسم «حدود معروفة» أعلاه.
@@ -353,7 +353,7 @@ npx vercel --prod   # إنتاج
 
 **رفيقي** أحد تطبيقات **3bot** · صُنع ليكون رفيقك اليومي 🤎
 
-[الموقع](https://rafeqi.vercel.app) · [الإصدارات](https://github.com/lla8ll/rafeqi/releases) · [الخصوصية](https://rafeqi.vercel.app/privacy.html)
+[الموقع](https://rafeqi.3bot.dev) · [الإصدارات](https://github.com/lla8ll/rafeqi/releases) · [الخصوصية](https://rafeqi.3bot.dev/privacy.html)
 
 </div>
 
