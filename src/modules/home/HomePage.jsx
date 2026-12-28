@@ -1,3 +1,4 @@
+import SuitePreview from './SuitePreview.jsx'
 import { Suspense, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Settings, FlaskConical, X, UserRound, Search, ChevronLeft, CalendarDays,
@@ -61,6 +62,7 @@ export default function HomePage() {
           </Card>
         )}
         <SectionDirectory tiles={tiles} />
+        <SuitePreview tiles={tiles} />
         {backupDue && (
           <Card className="p-3.5 flex items-center gap-3 border-amber-100 bg-amber-50">
             <p className="flex-1 text-sm font-bold text-amber-900">{lastBackup ? 'مرّ أكثر من شهر على آخر نسخة احتياطية مشفّرة.' : 'لم تصدّر نسخة احتياطية مشفّرة بعد — بياناتك على هذا الجهاز.'}</p>
