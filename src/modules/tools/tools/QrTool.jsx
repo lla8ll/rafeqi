@@ -7,11 +7,12 @@ import { LocalNote, ErrorBox, ToolCard, downloadBlob } from './shared.jsx'
 // مكتبة qrcode-generator (MIT، بلا تبعيات) تُحمَّل كسولًا مع هذه الأداة فقط،
 // والتوليد كله محلي — لا خدمة خارجية ترى محتوى الرمز.
 let qrLibPromise = null
-function loadQrLib() {
+export function loadQrLib() {
   if (!qrLibPromise) {
     qrLibPromise = import('qrcode-generator').then((m) => {
       const qrcode = m.default
-      qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8']
+      // The ESM build no longer exposes the legacy stringToBytesFuncs map.
+      qrcode.stringToBytes = (text) => Array.from(new TextEncoder().encode(text))
       return qrcode
     })
   }
