@@ -1,3 +1,5 @@
+import Combined from '../unified/Combined.jsx'
+import { Siblings } from '../unified/Shared.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { HandCoins, Plus, BellRing, Check, Pencil, ArrowDownLeft, ArrowUpRight } from 'lucide-react'
@@ -172,6 +174,8 @@ export default function DebtsPage() {
   return (
     <Page title="ديوني وأقساطي" subtitle="من يدين لك ومن تدين له — سجل خاص على جهازك" icon={HandCoins} accent={ACCENT} back="/"
       actions={<IconButton label="التزام جديد" onClick={() => setSheet({})}><Plus size={22} /></IconButton>}>
+      <Siblings ids={['finance']} />
+      <Combined />
       <div className="space-y-3 pb-6">
         <Card className="p-4">
           <div className="grid grid-cols-3 gap-2 text-center">

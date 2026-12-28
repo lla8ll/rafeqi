@@ -1,3 +1,4 @@
+import { Siblings, SharedPacking } from '../unified/Shared.jsx'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Plane, Plus, Luggage, FileText, Wallet, Route as RouteIcon, ChevronLeft, Sparkles } from 'lucide-react'
@@ -43,6 +44,8 @@ export default function TravelPage() {
   return (
     <Page title="السفر" subtitle="شنطة لكل مسافر، الأوراق، المصاريف والبرنامج" icon={Plane} accent="#4f46e5" back="/"
       actions={<IconButton label="رحلة جديدة" onClick={() => setNewOpen(true)}><Plus size={22} /></IconButton>}>
+      <Siblings ids={['packing']} />
+      <SharedPacking />
       <div className="space-y-3">
         {sorted.map((t) => {
           const until = daysBetween(todayISO(), t.start)

@@ -47,7 +47,7 @@ export const MADHABS = [{ id: 'Shafi', label: 'الشافعي/الجمهور (ع
  * مواقيت يوم. opts اختيارية (تستخدمها «مواقيتي»؛ سكينة تستدعي بلا opts فتبقى أم القرى كما هي):
  * { method: أحد METHODS، madhab: 'Shafi'|'Hanafi'، adjustments: {fajr..isha: دقائق ±} }
  */
-export function prayerTimes(loc, date = new Date(), opts = {}) {
+export function prayerTimes(loc, date = new Date(), opts = loc.calculation || {}) {
   const make = CalculationMethod[opts.method] || CalculationMethod.UmmAlQura
   const params = make()
   params.madhab = Madhab[opts.madhab] || Madhab.Shafi

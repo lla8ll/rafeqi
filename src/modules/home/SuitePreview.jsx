@@ -8,9 +8,9 @@ export default function SuitePreview({ tiles }) {
   const groups = suiteGroups(tiles)
   return (
     <details className="rounded-2xl border border-sand-200 p-4" onToggle={e => setOpen(e.currentTarget.open)}>
-      <summary className="cursor-pointer font-extrabold">معاينة دليل 3BOT · {groups.length} وجهة</summary>
+      <summary className="cursor-pointer font-extrabold">دليل 3BOT · {groups.length} وجهة</summary>
       {open && <>
-        <p className="my-3 text-sm text-ink/70">الروابط بعلامة ↗ تفتح تطبيقًا مستقلًا. الأقسام الفرعية تفتح داخل رفيقي وتبقى بياناتها في مكانها.</p>
+        <p className="my-3 text-sm text-ink/70">الروابط بعلامة ↗ تفتح تطبيقًا مستقلًا. افتح أجندتي أو حساباتي لدمج نسخة من Notes أو Salary على جهازك.</p>
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {groups.map(g => (
             <li key={g.id} className="rounded-xl bg-sand-100 p-3">

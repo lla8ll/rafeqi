@@ -1,3 +1,4 @@
+import { Siblings } from '../unified/Shared.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { MoonStar, Compass, Navigation, MapPin, LocateFixed, BellRing, ChevronLeft, ChevronRight, Sunrise } from 'lucide-react'
@@ -20,7 +21,8 @@ import {
  */
 export function usePrefs() {
   const [raw, setRaw] = useStore(NS, 'prefs', DEFAULT_PREFS)
-  const sakinaCity = readJSON('sakina', 'settings', null)?.cityId
+  const [sakina] = useStore('sakina', 'settings', null)
+  const sakinaCity = sakina?.cityId
   const prefs = useMemo(() => resolveCitySync(raw, sakinaCity), [raw, sakinaCity])
   const patch = (p) => setRaw((x) => {
     const next = { ...normalizePrefs(resolveCitySync(x, sakinaCity)), ...p }
@@ -166,6 +168,7 @@ export default function PrayerPage() {
 
   return (
     <Page title="مواقيتي" subtitle="مواقيت الصلاة والقبلة والتقويم الهجري — محسوبة على جهازك" icon={MoonStar} accent={ACCENT}>
+      <Siblings ids={['sakina', 'adhkar']} />
       <div className="space-y-3 pb-6">
         <Card className="p-4 text-white" style={{ background: `linear-gradient(135deg, ${ACCENT}, #164e63)` }}>
           <p className="text-sm text-white/80">{fmtHijri(now)} · {fmtDate(now, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>

@@ -1,3 +1,4 @@
+import { Siblings, SharedPacking } from '../unified/Shared.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Luggage, Plus, Pencil, Copy, Share2, Printer, RotateCcw, ChevronRight, Check } from 'lucide-react'
@@ -41,7 +42,7 @@ function ListSheet({ open, onClose, initial, onSave }) {
 
 export default function PackingPage() {
   const lists = useLists(); const items = useItems()
-  const [selectedId, setSelectedId] = useState(null)
+  const [selectedId, setSelectedId] = useState(() => new URLSearchParams(window.location.search).get('list'))
   const [sheet, setSheet] = useState(null)
   const [itemDraft, setItemDraft] = useState({ label: '', group: 'أخرى' })
   const [toast, setToast] = useState('')
@@ -157,6 +158,8 @@ export default function PackingPage() {
   return (
     <Page title="تجهيزاتي" subtitle="قوائم تجهيز جاهزة للسفر والمناسبات" icon={Luggage} accent={ACCENT} back="/"
       actions={<IconButton label="قائمة جديدة" onClick={() => setSheet({})}><Plus size={22} /></IconButton>}>
+      <Siblings ids={['travel']} />
+      <SharedPacking trips />
       <div className="space-y-3 pb-6">
         <Card className="p-4">
           <h2 className="font-extrabold mb-2">ابدأ من قالب جاهز</h2>
