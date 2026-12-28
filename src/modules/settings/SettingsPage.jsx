@@ -157,8 +157,9 @@ export default function SettingsPage() {
         <p className="text-[11px] text-ink/50 -mt-1">ملف JSON عادي غير مشفّر — بياناتك فيه نص صريح؛ الأفضل استخدام النسخة المشفّرة أدناه.</p>
         <EncryptedBackup onToast={setToast} />
         <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) doImport(f); e.target.value = '' }} />
-        <Button variant="danger" className="w-full" onClick={async () => { if (!wipeArmed) { setWipeArmed(true); setTimeout(() => setWipeArmed(false), 3000); return } await wipeAll(); writeJSON('core', 'seeded', Object.fromEntries(allModules.map((m) => [m.id, true]))); setWipeArmed(false); setToast('تم مسح كل البيانات') }}>
-          <Trash2 size={17} />{wipeArmed ? 'اضغط مرة ثانية للتأكيد' : 'مسح كل البيانات'}
+        <p className="text-xs text-ink/70">نسخ Notes وSalary المستوردة منفصلة عن نسخ رفيقي ومسح بياناته. يمكنك تصديرها وإزالتها من الدفتر الموحّد أو السجل المالي.</p>
+        <Button variant="danger" className="w-full" onClick={async () => { if (!wipeArmed) { setWipeArmed(true); setTimeout(() => setWipeArmed(false), 3000); return } await wipeAll(); writeJSON('core', 'seeded', Object.fromEntries(allModules.map((m) => [m.id, true]))); setWipeArmed(false); setToast('تم مسح بيانات رفيقي الأساسية') }}>
+          <Trash2 size={17} />{wipeArmed ? 'اضغط مرة ثانية للتأكيد' : 'مسح بيانات رفيقي الأساسية'}
         </Button>
       </Card>
 

@@ -1,3 +1,5 @@
+import Combined from '../unified/Combined.jsx'
+import { Siblings } from '../unified/Shared.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -335,6 +337,8 @@ export default function FinancePage({ module }) {
   return (
     <Page title={module.title} subtitle="مصروفاتك ودخلك وميزانيتك — على جهازك" icon={Wallet} accent={ACCENT}
       actions={<Button size="sm" style={{ background: ACCENT }} onClick={() => { setEditingTx(null); setTxOpen(true) }}><Plus size={16} />معاملة</Button>}>
+      <Siblings ids={['debts']} />
+      <Combined />
       <Tabs value={tab} onChange={setTab} tabs={[
         { id: 'overview', label: 'الملخص' },
         { id: 'budget', label: 'الميزانية', count: alerts.length || null },

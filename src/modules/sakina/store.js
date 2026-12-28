@@ -1,3 +1,4 @@
+import { optsOf } from '../prayer/logic.js'
 import { useEffect, useState } from 'react'
 import { useStore, useCollection } from '../../core/storage.js'
 import { todayISO } from '../../core/format.js'
@@ -23,6 +24,7 @@ export const useSettings = () => {
 export function useLocation() {
   const [s] = useSettings()
   const city = CITIES.find((c) => c.id === s.cityId) || DEFAULT_CITY
+  const [prefs] = useStore('prayer', 'prefs', null)
   const [gps, setGps] = useState(null)
   useEffect(() => {
     if (!s.useGps) { setGps(null); return }
@@ -30,7 +32,9 @@ export function useLocation() {
     getPosition({ timeout: 6000 }).then((p) => { if (alive && !p.fallback) setGps({ lat: p.lat, lng: p.lng, label: 'موقعك الحالي' }) })
     return () => { alive = false }
   }, [s.useGps])
-  return gps || { lat: city.lat, lng: city.lng, label: city.label }
+  // Reuse calculation preferences while respecting independent GPS consent.
+  const loc = (s.useGps && gps) || { lat: city.lat, lng: city.lng, label: city.label }
+  return prefs ? { ...loc, calculation: optsOf(prefs) } : loc
 }
 
 export function useNow(ms = 30000) {

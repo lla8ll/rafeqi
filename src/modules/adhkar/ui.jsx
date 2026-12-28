@@ -1,3 +1,4 @@
+import { Siblings } from '../unified/Shared.jsx'
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Sparkles, Star, Check, ChevronLeft, ChevronRight, RotateCcw, Flame, Info, Minus, Plus } from 'lucide-react'
@@ -213,6 +214,7 @@ export default function AdhkarPage() {
 
   return (
     <Page title="أذكاري" subtitle="أذكار «حصن المسلم» بعدّاد محفوظ ومسبحة حرة — دون اتصال" icon={Sparkles} accent={ACCENT}>
+      <Siblings ids={['sakina', 'prayer']} />
       <Card className="p-4 mb-3" data-testid="wird-card">
         <div className="flex items-center gap-3">
           <span className="size-11 rounded-2xl grid place-items-center text-white shrink-0" style={{ background: ACCENT }}>

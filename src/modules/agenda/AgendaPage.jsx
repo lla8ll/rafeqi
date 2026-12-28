@@ -1,3 +1,4 @@
+import Combined from '../unified/Combined.jsx'
 import { useState } from 'react'
 import { Mic, Square, NotebookPen, ListTodo, Plus, Volume2, Play, Pause, ArrowLeftRight, Info } from 'lucide-react'
 import { Page, Card, Button, IconButton, Tabs, Empty, Sheet, Field, Input, Textarea, Select, Checkbox, DeleteButton, DemoBadge, Toast, cx } from '../../components/ui.jsx'
@@ -108,6 +109,7 @@ export default function AgendaPage() {
       actions={<IconButton label={tab === 'tasks' ? 'مهمة جديدة' : 'ملاحظة نصية'} onClick={() => (tab === 'tasks' ? setTaskEdit({}) : setNoteEdit({}))}><Plus size={22} /></IconButton>}>
       <Tabs value={tab} onChange={setTab} tabs={[{ id: 'notes', label: 'الملاحظات', icon: NotebookPen, count: notes.items.length }, { id: 'tasks', label: 'المهام', icon: ListTodo, count: openTasks.length }]} />
       {tab === 'notes' && (<>
+        <Combined notes />
         <Recorder onSaved={(n) => { notes.add(n); setToast('حُفظت الملاحظة الصوتية ✓') }} />
         <div className="space-y-2">
           {notes.items.map((n) => (

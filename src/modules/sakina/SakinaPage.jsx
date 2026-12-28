@@ -1,3 +1,4 @@
+import { Siblings } from '../unified/Shared.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { MoonStar, Sunrise, BookOpen, CalendarDays, Sparkles, Check, ChevronLeft, ChevronRight, RotateCcw, Plus, Minus, Info, CalendarPlus, Lightbulb, Clock, MapPin, BellRing } from 'lucide-react'
@@ -123,7 +124,14 @@ function TodayTab({ go }) {
 function AdhkarReader({ cat, onBack }) {
   const custom = useCustomAdhkar()
   const list = adhkarOf(cat, custom.items)
-  const [prog, setProg] = useState({})
+  const [local, setLocal] = useState({})
+  const [progress, setProgress] = useStore('adhkar', 'progress', {})
+  const today = todayISO()
+  const shared = ['sabah', 'masa', 'prayer', 'sleep'].includes(cat)
+  const prog = shared ? progress?.[today]?.[cat] || {} : local
+  const setProg = shared ? update => setProgress(all => ({
+    ...all, [today]: { ...all?.[today], [cat]: update(all?.[today]?.[cat] || {}) },
+  })) : setLocal
   const [i, setI] = useState(0)
   const [, patch] = useDayLog()
   const c = CATS.find((x) => x.id === cat)
@@ -133,10 +141,11 @@ function AdhkarReader({ cat, onBack }) {
   if (!item) return <Empty icon={BookOpen} title="لا توجد أذكار هنا بعد" action={<Button variant="soft" onClick={onBack}>رجوع</Button>} />
   const n = prog[item.id] || 0
   const tap = () => {
+    if (n >= item.count) return
     const v = Math.min(item.count, n + 1)
-    setProg((p) => ({ ...p, [item.id]: v }))
+    setProg((p) => ({ ...p, [item.id]: Math.min(item.count, (p[item.id] || 0) + 1) }))
     if (navigator.vibrate) navigator.vibrate(15)
-    if (v >= item.count && i < list.length - 1) setTimeout(() => setI((x) => x + 1), 350)
+    if (v >= item.count && i < list.length - 1) setTimeout(() => setI((x) => x === i ? x + 1 : x), 350)
   }
   const pct = Math.round((n / item.count) * 100)
   return (
@@ -307,6 +316,7 @@ export default function SakinaPage({ module }) {
     <div className={cx('min-h-full transition-colors', night && 'bg-[#f3ead8]')} data-night={night ? '1' : '0'}>
       <Page title={module.title} subtitle="أذكار · مواقيت · صيام · ورد" icon={MoonStar} accent={ACCENT}
         actions={canNotify() && permission() !== 'granted' ? <Button size="sm" variant="soft" onClick={askPermission}><BellRing size={15} />التنبيهات</Button> : null}>
+      <Siblings ids={['prayer', 'adhkar']} />
         <Tabs value={tab} onChange={(t) => go(t)} tabs={[
           { id: 'today', label: 'يومي', icon: Sunrise }, { id: 'adhkar', label: 'أذكاري', icon: Sparkles },
           { id: 'fasting', label: 'صيامي', icon: CalendarDays }, { id: 'wird', label: 'وردي', icon: BookOpen }, { id: 'more', label: 'المزيد' },
