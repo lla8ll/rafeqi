@@ -6,12 +6,12 @@ import { useEnabledModules } from '../../core/modules.js'
 import { commitSource, mergeNotes, revise, decode, ledger, notebook, readSource } from './records.js'
 import { MAX_BACKUP_BYTES } from './backup.mjs'
 
-export default function Combined({ notes = false }) {
+export default function Combined({ notes = false, expanded = false }) {
   const { user, ready } = useAuth()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(expanded)
   const kind = notes ? 'notes' : 'salary'
   const account = kind + ':' + (user?.id || 'guest')
-  return <details onToggle={e => setOpen(e.currentTarget.open)} className="rounded-2xl border border-sand-200 p-3 mb-3">
+  return <details open={open} onToggle={e => setOpen(e.currentTarget.open)} className="rounded-2xl border border-sand-200 p-3 mb-3">
     <summary className="font-bold cursor-pointer">{notes ? 'دفتر موحّد مع Notes' : 'السجل المالي مع Salary'}</summary>
     {ready && open && user && <CloudControls key={account} kind={kind} owner={user.id} Records={Records} />}
     {ready && open && !user && <a className="block underline py-2" href="/account">دخول رفيقي لتفعيل المزامنة</a>}

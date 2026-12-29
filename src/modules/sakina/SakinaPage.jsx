@@ -316,7 +316,7 @@ export default function SakinaPage({ module }) {
     <div className={cx('min-h-full transition-colors', night && 'bg-[#f3ead8]')} data-night={night ? '1' : '0'}>
       <Page title={module.title} subtitle="أذكار · مواقيت · صيام · ورد" icon={MoonStar} accent={ACCENT}
         actions={canNotify() && permission() !== 'granted' ? <Button size="sm" variant="soft" onClick={askPermission}><BellRing size={15} />التنبيهات</Button> : null}>
-      <Siblings ids={['prayer', 'adhkar']} />
+      <Siblings ids={['prayer', 'adhkar', 'zakat']} />
         <Tabs value={tab} onChange={(t) => go(t)} tabs={[
           { id: 'today', label: 'يومي', icon: Sunrise }, { id: 'adhkar', label: 'أذكاري', icon: Sparkles },
           { id: 'fasting', label: 'صيامي', icon: CalendarDays }, { id: 'wird', label: 'وردي', icon: BookOpen }, { id: 'more', label: 'المزيد' },

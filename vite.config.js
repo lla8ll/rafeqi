@@ -1,3 +1,4 @@
+import suiteApps from './scripts/suite-apps.mjs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -15,6 +16,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    suiteApps(),
     tailwindcss(),
     VitePWA({
       registerType: 'prompt',
@@ -47,7 +49,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,webmanifest}'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/privacy\.html$/, /^\/\.well-known\//],
         runtimeCaching: [

@@ -1,3 +1,4 @@
+import { suiteGroups, isRetired } from './suite.js'
 import SuitePreview from './SuitePreview.jsx'
 import { Suspense, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -13,7 +14,7 @@ import { firstPath, useLayout } from '../../core/layout.js'
 import LayoutEditor from '../../components/LayoutEditor.jsx'
 
 export default function HomePage() {
-  const modules = useEnabledModules()
+  const modules = useEnabledModules().filter(m=>!isRetired(m))
   const [profile] = useStore('core', 'profile', { name: '' })
   const [demoHidden, setDemoHidden] = useState(false)
   const { cloudEnabled, user } = useAuth()
@@ -61,7 +62,7 @@ export default function HomePage() {
             </div>
           </Card>
         )}
-        <SectionDirectory tiles={tiles} />
+        <SectionDirectory tiles={suiteGroups(tiles).filter(g=>!g.href)} />
         <SuitePreview tiles={tiles} />
         {backupDue && (
           <Card className="p-3.5 flex items-center gap-3 border-amber-100 bg-amber-50">
@@ -133,7 +134,7 @@ function SectionDirectory({ tiles }) {
   const groups = groupTiles(tiles)
   const active = groups.find(group => group.title === selected)
   const term = normalize(query)
-  const results = term && tiles.filter(m => normalize(m.title).includes(term))
+  const results = term && tiles.filter(m => normalize([m.title,m.integration,...m.children.map(c=>c.title)].join(' ')).toLowerCase().includes(term.toLowerCase()))
   if (!tiles.length) return null
 
   return (
