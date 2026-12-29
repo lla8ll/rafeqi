@@ -1,3 +1,4 @@
+import { CloudControls } from '../unified/Cloud.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { UserRound, Mail, KeyRound, LogIn, UserPlus, Wand2, LogOut, RefreshCw, Cloud, CloudOff, ShieldCheck, Check, AlertTriangle, Trash2 } from 'lucide-react'
@@ -273,6 +274,7 @@ function AccountArea() {
       </Card>
 
 
+      {['notes','salary'].map(kind=><CloudControls key={user.id+kind} owner={user.id} kind={kind}/>)}
       <h2 className="font-extrabold mb-2 flex items-center gap-1.5 text-red-700"><Trash2 size={18} />حذف الحساب</h2>
       <Card className="p-4 mb-4 border-red-100">
         <p className="text-sm text-ink/70 mb-3">يحذف حسابك وكل بياناتك وملفاتك من السحابة نهائيًا. صدّر نسخة احتياطية من الإعدادات أولًا إن أردت الاحتفاظ بها.</p>

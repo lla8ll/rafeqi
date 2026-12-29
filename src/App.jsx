@@ -1,3 +1,4 @@
+import { SuiteRunner } from './modules/unified/Cloud.jsx'
 import { Suspense, lazy, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useEnabledModules } from './core/modules.js'
@@ -65,6 +66,7 @@ export default function App() {
       </div>
       <BottomNav modules={modules} onPlus={() => setQuickOpen(true)} />
       <QuickAdd open={quickOpen} onClose={() => setQuickOpen(false)} modules={modules} />
+      <SuiteRunner />
       <FirstSyncSheet />
       {!online && (
         <div className="fixed z-[1050] top-[calc(var(--safe-top)+10px)] inset-x-0 mx-auto w-fit rounded-full bg-ink text-white text-xs font-bold px-3 py-1.5 shadow-lg" role="status">غير متصل — بياناتك محفوظة على الجهاز</div>
