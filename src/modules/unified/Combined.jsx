@@ -1,3 +1,4 @@
+import { CloudControls } from './Cloud.jsx'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../core/auth.jsx'
 import { useStore } from '../../core/storage.js'
@@ -12,7 +13,9 @@ export default function Combined({ notes = false }) {
   const account = kind + ':' + (user?.id || 'guest')
   return <details onToggle={e => setOpen(e.currentTarget.open)} className="rounded-2xl border border-sand-200 p-3 mb-3">
     <summary className="font-bold cursor-pointer">{notes ? 'دفتر موحّد مع Notes' : 'السجل المالي مع Salary'}</summary>
-    {ready && open && <Panel key={account} account={account} kind={kind} />}
+    {ready && open && user && <CloudControls key={account} kind={kind} owner={user.id} Records={Records} />}
+    {ready && open && !user && <a className="block underline py-2" href="/account">دخول رفيقي لتفعيل المزامنة</a>}
+    {ready && open && (user ? <details><summary>ملفات محلية منفصلة عن المزامنة</summary><Panel key={account} account={account} kind={kind} /></details> : <Panel key={account} account={account} kind={kind} />)}
   </details>
 }
 
