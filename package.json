@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && cd family-preview && vite build --config web.config.js",
     "preview": "vite preview",
     "icons": "node scripts/make-icons.mjs",
     "shots": "node scripts/screenshots.mjs",
