@@ -1,0 +1,3 @@
+import fs from 'node:fs'
+const js=fs.readFileSync('dist/assets/'+fs.readdirSync('dist/assets').find(n=>n.endsWith('.js')),'utf8')
+fs.writeFileSync('Family.html',`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f7f6f0"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data: blob:;font-src data:"><title>عائلتي</title></head><body><div id="root"></div><script>${js.replaceAll('</script','<\\/script')}</script></body></html>`)

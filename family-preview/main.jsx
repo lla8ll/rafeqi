@@ -192,7 +192,7 @@ function App(){
  function content(){
  if(page==='home')return home()
  if(page==='more')return <>{tools([...options,'alerts','share','backup'])}<article><h3>مساحة المعاينة</h3><p>تقدر تجرّب كل الأدوات بأسماء وهمية. النسخة الأصلية من رفيقي لا تتأثر.</p><button className="soft" onClick={()=>switchMode(mode==='sample'?'personal':'sample')}>{mode==='sample'?'فتح مساحة فارغة':'عرض العائلة التجريبية'}</button></article></>
- if(page==='share')return <Share notify={notify} local={shop}/>
+ if(page==='share')return <Share notify={notify} rows={rows}/>
  if(page==='backup')return <Backup {...{rows,write,notify,mode,previous:state.previous}} select={switchMode}/>
  return <>
  {['money','calendar'].includes(page)&&calendar()}
