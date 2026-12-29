@@ -1,14 +1,31 @@
+import { allAppKeys } from './core/storage.js'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import './index.css'
 import App from './App.jsx'
-import { seedDemoData } from './core/modules.js'
+import { seedDemoData, allModules } from './core/modules.js'
 import { migrateAllIndexedDb } from './core/migrateIdentity.js'
 import { initTheme } from './core/theme.js'
 
 initTheme()
-seedDemoData()
+const appId = location.pathname.match(/^\/apps\/([a-z]+)(?:\/|$)/)?.[1]
+// A first launch from an installed app can precede the original home page.
+if (!appId) {
+  try {
+    if (!allAppKeys().some(k=>!k.startsWith('rafeqi:core:'))) seedDemoData()
+  } catch { console.warn('تعذر التحقق من البيانات المحلية') }
+}
+if (appId) {
+  // Deep links and offline navigation can be served the shared shell.
+  const app = allModules.find(m => m.id === appId && !m.core)
+  if (app) {
+    document.title = app.title+' · 3BOT'
+    document.querySelector('link[rel="manifest"]')?.setAttribute('href','/apps/'+appId+'/manifest.webmanifest')
+    document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute('href','/apps/'+appId+'/192.png')
+    document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content',app.title)
+  }
+}
 // ترحيل قواعد IndexedDB من الاسم القديم في الخلفية (النسخ قبل الحذف، دون الكتابة فوق موجود)
 migrateAllIndexedDb().catch(() => {})
 // اطلب تخزينًا دائمًا حتى لا يحذف المتصفح بيانات التطبيق عند ضغط المساحة
@@ -25,6 +42,6 @@ const updateSW = registerSW({
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <App appId={appId} />
   </StrictMode>,
 )

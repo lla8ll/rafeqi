@@ -1,3 +1,5 @@
+import SuitePreview from './modules/home/SuitePreview.jsx'
+import Standalone from './modules/home/Standalone.jsx'
 import { SuiteRunner } from './modules/unified/Cloud.jsx'
 import { Suspense, lazy, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
@@ -28,7 +30,7 @@ function ScrollTop() {
   return null
 }
 
-export default function App() {
+export default function App({ appId }) {
   const modules = useEnabledModules()
   const [quickOpen, setQuickOpen] = useState(false)
   const [storageError, setStorageError] = useState('')
@@ -50,7 +52,8 @@ export default function App() {
   }, [])
   return (
     <AuthProvider>
-    <BrowserRouter>
+    <BrowserRouter basename={appId ? '/apps/'+appId : '/'}>
+    {appId ? <Standalone modules={modules} id={appId}/> : <>
       <ScrollTop />
       <div className="min-h-full px-safe">
         <AnnouncementBar />
@@ -59,6 +62,7 @@ export default function App() {
           {modules.flatMap((m) =>
             m.routes.map((r) => <Route key={`${m.id}:${r.path}`} path={r.path} element={<ModuleErrorBoundary moduleId={m.id}><r.component module={m} /></ModuleErrorBoundary>} />),
           )}
+          <Route path="/apps" element={<SuitePreview full tiles={modules} />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
@@ -66,6 +70,8 @@ export default function App() {
       </div>
       <BottomNav modules={modules} onPlus={() => setQuickOpen(true)} />
       <QuickAdd open={quickOpen} onClose={() => setQuickOpen(false)} modules={modules} />
+
+    </>}
       <SuiteRunner />
       <FirstSyncSheet />
       {!online && (
