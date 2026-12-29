@@ -4,7 +4,7 @@ import sharp from 'sharp'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import * as icons from 'lucide-react'
-import { suiteGroups } from '../src/modules/home/suite.js'
+import { suiteGroups, installationName } from '../src/modules/home/suite.js'
 
 // Generate independent install identities from the same registry as the directory.
 export function entries() {
@@ -21,7 +21,7 @@ export function entries() {
     })
   return suiteGroups(modules).filter(g=>!g.href).map(g=>{
     const scope='/apps/'+g.id+'/'
-    return {...g,manifest:{id:scope,scope,start_url:scope,name:g.title+' · 3BOT',short_name:g.title,
+    return {...g,manifest:{id:scope,scope,start_url:scope,name:installationName(g),short_name:g.title,
       display:'standalone',dir:'rtl',lang:'ar',background_color:'#101C42',theme_color:g.color,
       icons:[192,512].map(size=>({src:scope+size+'.png',type:'image/png',sizes:size+'x'+size}))}}
   })

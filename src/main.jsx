@@ -1,4 +1,4 @@
-import { suiteGroups } from './modules/home/suite.js'
+import { suiteGroups, installationName } from './modules/home/suite.js'
 import { allAppKeys } from './core/storage.js'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -21,7 +21,7 @@ if (appId) {
   // Deep links and offline navigation can be served the shared shell.
   const app = suiteGroups(allModules).find(m => m.id === appId && !m.href)
   if (app) {
-    document.title = app.title+' · 3BOT'
+    document.title = installationName(app)
     document.querySelector('link[rel="manifest"]')?.setAttribute('href','/apps/'+appId+'/manifest.webmanifest')
     document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute('href','/apps/'+appId+'/192.png')
     document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content',app.title)

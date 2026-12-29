@@ -20,7 +20,7 @@ describe('3BOT suite', () => {
     expect(get('agenda').integration).toBe('Notes')
     expect(get('finance')).toMatchObject({title:'راتب وحسابات',integration:'Salary'})
     expect(get('finance').children.map(x=>x.id)).toEqual(['debts'])
-    expect(get('sakina').title).toBe('سكينة (صلاة وأذكار)')
+    expect(get('sakina').title).toBe('سكينة')
     for(const id of ['prayer','adhkar','huqooq','flashcards','notes','salary','zakat']) expect(get(id)).toBeUndefined()
   })
   it('never reinstates removed apps when a host is disabled',()=>{

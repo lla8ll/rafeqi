@@ -5,7 +5,7 @@ const parents = new Map([
   ['zakat','sakina'], ['packing','travel'],
 ])
 const titles = new Map([
-  ['finance','راتب وحسابات'], ['sakina','سكينة (صلاة وأذكار)'],
+  ['finance','راتب وحسابات'], ['sakina','سكينة'],
   ['prayer','الصلاة'], ['adhkar','الأذكار'],
 ])
 export const suiteTitle = m => titles.get(m.id) || m.title
@@ -31,3 +31,4 @@ export function suiteGroups(enabled) {
     {id:'hafizati',title:'حافظتي',href:'https://hafizati.3bot.dev/',children:[]},
   ]
 }
+export const installationName = app => app.id === 'sakina' ? app.title : app.title+' · 3BOT'

@@ -3,6 +3,9 @@ import { entries } from '../../../scripts/suite-apps.mjs'
 
 describe('3BOT installations',()=>{
   const apps=entries()
+  it('keeps the full and short Sakina names identical',()=>{
+    expect(apps.find(a=>a.id==='sakina').manifest).toMatchObject({name:'سكينة',short_name:'سكينة'})
+  })
   it('publishes 25 distinct, non-overlapping install scopes',()=>{
     expect(new Set(apps.map(a=>a.manifest.id)).size).toBe(25)
     for(const {id,manifest:m} of apps){
