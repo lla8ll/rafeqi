@@ -1,3 +1,4 @@
+import { isRetired, suiteTitle } from './modules/home/suite.js'
 import SuitePreview from './modules/home/SuitePreview.jsx'
 import Standalone from './modules/home/Standalone.jsx'
 import { SuiteRunner } from './modules/unified/Cloud.jsx'
@@ -31,7 +32,8 @@ function ScrollTop() {
 }
 
 export default function App({ appId }) {
-  const modules = useEnabledModules()
+  const modules = useEnabledModules().map(m=>suiteTitle(m)===m.title?m:{...m,title:suiteTitle(m)})
+  const visible = modules.filter(m=>!isRetired(m))
   const [quickOpen, setQuickOpen] = useState(false)
   const [storageError, setStorageError] = useState('')
   const [updateReady, setUpdateReady] = useState(null)
@@ -68,8 +70,8 @@ export default function App({ appId }) {
         </Routes>
         </Suspense>
       </div>
-      <BottomNav modules={modules} onPlus={() => setQuickOpen(true)} />
-      <QuickAdd open={quickOpen} onClose={() => setQuickOpen(false)} modules={modules} />
+      <BottomNav modules={visible} onPlus={() => setQuickOpen(true)} />
+      <QuickAdd open={quickOpen} onClose={() => setQuickOpen(false)} modules={visible} />
 
     </>}
       <SuiteRunner />

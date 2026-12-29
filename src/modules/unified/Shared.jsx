@@ -1,3 +1,4 @@
+import { suiteTitle } from '../home/suite.js'
 import { Link } from 'react-router-dom'
 import { useEnabledModules } from '../../core/modules.js'
 import { useCollection } from '../../core/storage.js'
@@ -8,7 +9,7 @@ export function Siblings({ ids }) {
   const links = modules.filter(m => ids.includes(m.id))
   if (!links.length) return null
   return <nav className="flex flex-wrap gap-2 mb-3" aria-label="الأقسام المرتبطة">
-    {links.map(m => <Link key={m.id} to={firstPath(m)} className="rounded-xl bg-sand-100 px-4 py-2 font-bold text-sm">{m.title}</Link>)}
+    {links.map(m => <Link key={m.id} to={firstPath(m)} className="rounded-xl bg-sand-100 px-4 py-2 font-bold text-sm">{suiteTitle(m)}</Link>)}
   </nav>
 }
 

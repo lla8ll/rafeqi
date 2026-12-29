@@ -3,8 +3,8 @@ import { entries } from '../../../scripts/suite-apps.mjs'
 
 describe('3BOT installations',()=>{
   const apps=entries()
-  it('publishes 26 distinct, non-overlapping install scopes',()=>{
-    expect(new Set(apps.map(a=>a.manifest.id)).size).toBe(26)
+  it('publishes 25 distinct, non-overlapping install scopes',()=>{
+    expect(new Set(apps.map(a=>a.manifest.id)).size).toBe(25)
     for(const {id,manifest:m} of apps){
       expect(m.start_url).toBe('/apps/'+id+'/')
       expect(m.scope).toBe(m.start_url)
@@ -14,9 +14,9 @@ describe('3BOT installations',()=>{
     }
   })
   it('keeps grouped modules in their host without duplicate installations',()=>{
-    expect(apps.find(a=>a.id==='sakina').children.map(m=>m.id).sort()).toEqual(['adhkar','prayer'])
+    expect(apps.find(a=>a.id==='sakina').children.map(m=>m.id).sort()).toEqual(['adhkar','prayer','zakat'])
     expect(apps.find(a=>a.id==='travel').children.map(m=>m.id)).toEqual(['packing'])
-    expect(apps.some(m=>['agenda','finance','debts'].includes(m.id))).toBe(false)
-    expect(apps.flatMap(a=>[a,...a.children])).toHaveLength(29)
+    expect(apps.some(m=>['notes','salary','debts','flashcards','huqooq','zakat'].includes(m.id))).toBe(false)
+    expect(apps.flatMap(a=>[a,...a.children])).toHaveLength(30)
   })
 })

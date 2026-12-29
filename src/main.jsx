@@ -1,3 +1,4 @@
+import { suiteGroups } from './modules/home/suite.js'
 import { allAppKeys } from './core/storage.js'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -18,7 +19,7 @@ if (!appId) {
 }
 if (appId) {
   // Deep links and offline navigation can be served the shared shell.
-  const app = allModules.find(m => m.id === appId && !m.core)
+  const app = suiteGroups(allModules).find(m => m.id === appId && !m.href)
   if (app) {
     document.title = app.title+' · 3BOT'
     document.querySelector('link[rel="manifest"]')?.setAttribute('href','/apps/'+appId+'/manifest.webmanifest')

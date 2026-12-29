@@ -6,17 +6,18 @@ import { suiteGroups } from './suite.js'
 export default function SuitePreview({ tiles, full=false }) {
   const [open, setOpen] = useState(false)
   const groups = suiteGroups(tiles)
-  const label='دليل 3BOT · '+groups.length+' وجهة'
+  const label='دليل 3BOT · '+groups.length+' تطبيقًا'
   const list=<>
     <p className="my-4 text-sm text-ink/70">افتح التطبيق لتثبيته من المتصفح. تظل بيانات أقسام رفيقي في متصفحك. للتطبيقات الخارجية ↗ تخزين منفصل.</p>
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {groups.map(g => (
         <li key={g.id} className="rounded-2xl border border-sand-200 p-3">
           {g.href ? <a className="block py-3 font-bold" href={g.href} rel="noopener noreferrer">{g.title} ↗</a>
-           : <a className="flex items-center gap-2 py-3 font-bold" href={['adhkar','prayer','packing'].includes(g.id) ? firstPath(g) : '/apps/'+g.id+'/'}>
+           : <a className="flex items-center gap-2 py-3 font-bold" href={g.legacy ? firstPath(g) : '/apps/'+g.id+'/'}>
              <g.icon size={22} color={g.color} className="shrink-0"/>{g.title}</a>}
-          {g.children.map(m => <a className="block border-t border-sand-200 py-3 text-sm" key={m.id}
-            href={(g.href?'':'/apps/'+g.id)+firstPath(m)}>{m.title}</a>)}
+          {g.integration && <a className="block border-t border-sand-200 py-3 text-sm" href={'/apps/'+g.id+'/'+g.integration.toLowerCase()}>{g.integration}</a>}
+          {g.children.filter(m=>!['prayer','adhkar'].includes(m.id)).map(m => <a className="block border-t border-sand-200 py-3 text-sm" key={m.id}
+            href={('/apps/'+g.id)+firstPath(m)}>{m.title}</a>)}
         </li>
       ))}
     </ul>
