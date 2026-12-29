@@ -7,8 +7,12 @@ import { readFileSync } from 'node:fs'
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
 
+const centersPreview = process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_GIT_COMMIT_REF === 'preview/family-goals-centers'
 export default defineConfig({
-  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  define: {
+    __CENTERS_TRIAL__:JSON.stringify(centersPreview),
+    ...(centersPreview ? { 'import.meta.env.VITE_SUPABASE_URL':'""', 'import.meta.env.VITE_SUPABASE_ANON_KEY':'""' } : {}),
+    __CENTER_REVISION__: JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || 'local').slice(0, 12)), __APP_VERSION__: JSON.stringify(pkg.version) },
   test: { environment: 'node', include: ['src/**/*.test.js', 'api/**/*.test.js'] },
   build: {
     chunkSizeWarningLimit: 800,

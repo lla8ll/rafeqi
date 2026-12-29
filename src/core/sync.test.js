@@ -100,3 +100,36 @@ it('لا ينظف بيانات حساب سابق إذا خرج مستخدم مخ
   expect(env.local).toEqual(before); expect(env.meta).toEqual(meta)
   expect([...env.files]).toEqual(['guest-audio'])
 })
+
+it('round-trips both centers between two fresh installations, including offline edits', async () => {
+  const keys = ['family:members','family:gifts','family:activities','goals:items','goals:reviews','goals:wheel','goals:challenges']
+  env.local.clear()
+  for(const key of keys) env.local.set('rafeqi:'+key,JSON.stringify([{id:'a',title:'first'}]))
+  const owner={id:'centers-test'}
+  await startFirstSync(owner,'upload')
+  const rows=env.write.mock.calls.flatMap(([chunk])=>chunk).filter(r=>keys.includes(r.module+':'+r.key))
+  expect(rows.length).toBe(keys.length)
+  stopAutoSync()
+  env.local.clear()
+  env.meta.clear()
+  env.write.mockClear()
+  env.pull.mockResolvedValue({data:rows})
+  await startFirstSync(owner,'cloud')
+  for(const key of keys){
+    const fk='rafeqi:'+key
+    const list=JSON.parse(env.local.get(fk))
+    expect(list).toEqual([{id:'a',title:'first'}])
+    env.local.set(fk,JSON.stringify([...list,{id:'b',title:'second'}]))
+  }
+  env.pull.mockResolvedValue({data:[]})
+  await syncNow()
+  const back=env.write.mock.calls.flatMap(([chunk])=>chunk).filter(r=>keys.includes(r.module+':'+r.key))
+  expect(back.length).toBe(keys.length)
+  expect(back.every(x=>x.payload.length===2 && x.user_id===owner.id)).toBe(true)
+  stopAutoSync()
+  env.local.clear()
+  env.meta.clear()
+  env.pull.mockResolvedValue({data:back})
+  await startFirstSync(owner,'cloud')
+  for(const key of keys)expect(JSON.parse(env.local.get('rafeqi:'+key)).map(x=>x.id)).toEqual(['a','b'])
+})

@@ -1,7 +1,7 @@
 import { lazy } from 'react'
 import { Users } from 'lucide-react'
 import { defineModule } from '../../core/defineModule.js'
-const FamilyPage = lazy(() => import('./ui.jsx'))
+const FamilyPage = lazy(() => import('../../centers/family/Center.jsx'))
 const FamilyWidget = lazy(() => import('./ui.jsx').then((m) => ({ default: m.FamilyWidget })))
 
 // «عائلتي» — فرد باسم وصلة وتاريخ ميلاد يغذي مناسباتي اختيارًا ومقاسات
