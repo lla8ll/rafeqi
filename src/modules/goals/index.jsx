@@ -1,7 +1,7 @@
 import { lazy } from 'react'
 import { Target } from 'lucide-react'
 import { defineModule } from '../../core/defineModule.js'
-const GoalsPage = lazy(() => import('./ui.jsx'))
+const GoalsPage = lazy(() => import('../../centers/goals/Center.jsx'))
 const GoalsWidget = lazy(() => import('./ui.jsx').then((m) => ({ default: m.GoalsWidget })))
 
 // «أهدافي» — هدف بعنوان وسبب شخصي وتاريخ مستهدف ومقياس تقدم (خطوات خاصة
