@@ -1,4 +1,3 @@
-import { seedCenters } from './centers/trial.js'
 import { suiteGroups, installationName } from './modules/home/suite.js'
 import { allAppKeys } from './core/storage.js'
 import { StrictMode } from 'react'
@@ -13,9 +12,7 @@ import { initTheme } from './core/theme.js'
 initTheme()
 const appId = location.pathname.match(/^\/apps\/([a-z]+)(?:\/|$)/)?.[1]
 // A first launch from an installed app can precede the original home page.
-if (__CENTERS_TRIAL__) {
-  if (!allAppKeys().some(k=>!k.startsWith('rafeqi:core:'))) seedCenters()
-} else if (!appId && !/^\/(family|goals)\/?$/.test(location.pathname)) {
+if (!appId) {
   try {
     if (!allAppKeys().some(k=>!k.startsWith('rafeqi:core:'))) seedDemoData()
   } catch { console.warn('تعذر التحقق من البيانات المحلية') }

@@ -27,8 +27,8 @@ export function suiteGroups(enabled) {
   }
   return [
     ...targets.values(),
-    {id:'blog',title:'مدونة 3BOT',href:'https://blog.3bot.dev/',children:[]},
-    {id:'hafizati',title:'حافظتي',href:'https://hafizati.3bot.dev/',children:[]},
+    {id:'blog',title:'مدونة',href:'https://blog.3bot.dev/',children:[]},
+    {id:'hafizati',title:'حافظة',href:'https://hafizati.3bot.dev/',children:[]},
   ]
 }
 export const installationName = app => app.id === 'sakina' ? app.title : app.title+' · 3BOT'

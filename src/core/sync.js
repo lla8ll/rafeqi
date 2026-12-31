@@ -1,3 +1,4 @@
+import { detachedKey } from './detached.js'
 import { duringSync } from './restoreGate.js'
 // طبقة المزامنة السحابية (offline-first):
 // - كل مفتاح في localStorage (rafeqi:<module>:<key>) = صف واحد في جدول records (payload jsonb)
@@ -98,6 +99,7 @@ async function pull(state, { merge = false } = {}) {
     if (error) throw error
     for (const row of data) {
       const fk = fullKey(row.module, row.key)
+      if (detachedKey(fk)) { state.cursor = { t: row.server_updated_at, id: row.id }; continue }
       const localRaw = localStorage.getItem(fk)
       const base = state.base[fk]
       const remoteT = Date.parse(row.updated_at)
@@ -151,6 +153,7 @@ async function push(state) {
   const rows = []
   const hashes = {}
   for (const fk of keys) {
+    if (detachedKey(fk)) continue
     const raw = localStorage.getItem(fk)
     const h = hash(raw)
     const b = state.base[fk]

@@ -90,10 +90,10 @@ export default function HomePage() {
 
 const categories = [
   { title: 'يومي', icon: CalendarDays, color: '#2457a6', ids: ['agenda', 'tasks', 'appointments', 'focus'] },
-  { title: 'صحتي وأهدافي', icon: HeartPulse, color: '#a83463', ids: ['health', 'habits', 'goals', 'wishlist'] },
+  { title: 'صحتي', icon: HeartPulse, color: '#a83463', ids: ['health', 'habits', 'wishlist'] },
   { title: 'مالي', icon: Wallet, color: '#047857', ids: ['finance', 'invoices', 'subscriptions', 'debts', 'huqooq'] },
   { title: 'ديني', icon: MoonStar, color: '#6d3c98', ids: ['sakina', 'prayer', 'adhkar', 'zakat'] },
-  { title: 'بيتي وعائلتي', icon: House, color: '#a34e18', ids: ['family', 'occasions', 'kitchen', 'homecare'] },
+  { title: 'بيتي', icon: House, color: '#a34e18', ids: ['occasions', 'kitchen', 'homecare'] },
   { title: 'سفري وتنقّلي', icon: Compass, color: '#0e7490', ids: ['places', 'travel', 'packing', 'vehicles'] },
   { title: 'معرفتي', icon: BookOpen, color: '#4338a0', ids: ['readings', 'flashcards', 'watch', 'links'] },
   { title: 'وثائقي وأدواتي', icon: FolderOpen, color: '#546078', ids: ['documents', 'cv', 'tools'] },

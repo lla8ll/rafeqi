@@ -8,8 +8,8 @@ const enabled = ids.map(id => Object.freeze({ id, core: ['home','settings','acco
 describe('3BOT suite', () => {
   const groups=suiteGroups(enabled)
   const get=id=>groups.find(g=>g.id===id)
-  it('keeps 30 local modules in 25 installs plus two external apps',()=>{
-    expect(groups).toHaveLength(27)
+  it('keeps 28 local modules in 23 installs plus two external apps',()=>{
+    expect(groups).toHaveLength(25)
     expect(groups.filter(g=>g.href).map(g=>g.id)).toEqual(['blog','hafizati'])
     const local=groups.filter(g=>!g.href).flatMap(g=>[g,...g.children])
     expect(local.map(m=>m.id).sort()).toEqual(ids.filter(id=>!['home','settings','account','example','flashcards','huqooq'].includes(id)).sort())

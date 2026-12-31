@@ -1,3 +1,4 @@
+import { detachedKey } from './detached.js'
 // طبقة التخزين المحلي: localStorage للبيانات الصغيرة (JSON) و IndexedDB للملفات (صور، صوت)
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { prepareRestore, commitRestore } from './restore.js'
@@ -82,7 +83,7 @@ export function allAppKeys() {
   const out = []
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i)
-    if (k && k.startsWith(PREFIX)) out.push(k)
+    if (k && k.startsWith(PREFIX) && !detachedKey(k)) out.push(k)
   }
   return out
 }

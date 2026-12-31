@@ -1,3 +1,4 @@
+import { detachedKey } from './detached.js'
 import { BackupError, mergeStoredValues, normalizePayload } from './backup.js'
 
 const deleted = 'rafeqi:core:deletedFiles'
@@ -8,6 +9,7 @@ export async function prepareRestore(obj, mode) {
       (obj.version !== undefined && obj.version !== 1) ||
       (mode === 'replace' && !obj.files)) throw invalid()
   const { data, files } = normalizePayload(obj)
+  for (const key of Object.keys(data)) if (detachedKey(key)) delete data[key]
   if (mode === 'replace' && !Object.keys(data).length && !Object.keys(files).length) throw invalid()
   const blobs = new Map()
   for (const [id, url] of Object.entries(files ?? {})) {

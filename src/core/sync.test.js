@@ -101,11 +101,11 @@ it('لا ينظف بيانات حساب سابق إذا خرج مستخدم مخ
   expect([...env.files]).toEqual(['guest-audio'])
 })
 
-it('round-trips both centers between two fresh installations, including offline edits', async () => {
-  const keys = ['family:members','family:gifts','family:activities','goals:items','goals:reviews','goals:wheel','goals:challenges']
+it('round-trips local lists between two fresh installations, including offline edits', async () => {
+  const keys = ['agenda:tasks','tasks:tasks','habits:items']
   env.local.clear()
   for(const key of keys) env.local.set('rafeqi:'+key,JSON.stringify([{id:'a',title:'first'}]))
-  const owner={id:'centers-test'}
+  const owner={id:'lists-test'}
   await startFirstSync(owner,'upload')
   const rows=env.write.mock.calls.flatMap(([chunk])=>chunk).filter(r=>keys.includes(r.module+':'+r.key))
   expect(rows.length).toBe(keys.length)

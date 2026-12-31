@@ -32,8 +32,6 @@ import debts from './debts/index.jsx'
 import zakat from './zakat/index.jsx'
 import homecare from './homecare/index.jsx'
 import wishlist from './wishlist/index.jsx'
-import goals from './goals/index.jsx'
-import family from './family/index.jsx'
 import packing from './packing/index.jsx'
 import watch from './watch/index.jsx'
 import settings from './settings/index.jsx'
@@ -70,8 +68,6 @@ export default [
   zakat, // صدقاتي وزكاتي: حاسبة إرشادية وسجل صدقات (ليست فتوى)
   homecare, // بيتي وصيانتي: أجهزة وضمانات وصيانة دورية وأرقام خدمة
   wishlist, // أمنياتي: مشتريات مؤجلة بقاعدة انتظار وتحويل لحساباتي
-  goals, // أهدافي: خطوات ومهام مرتبطة ومراجعة شهرية
-  family, // عائلتي: ملفات أفراد وهدايا بخصوصية مشددة
   packing, // تجهيزاتي: قوالب قوائم تجهيز ونسبة جاهزية
   watch, // مشاهداتي: أفلام ومسلسلات وتتبع حلقات (يدوي بالكامل)
   settings,
