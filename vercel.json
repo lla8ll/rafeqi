@@ -51,8 +51,28 @@
   ],
   "redirects": [
     {
+      "source": "/family",
+      "destination": "https://3bot.dev/family",
+      "permanent": true
+    },
+    {
+      "source": "/family/",
+      "destination": "https://3bot.dev/family",
+      "permanent": true
+    },
+    {
       "source": "/family/:path*",
       "destination": "https://3bot.dev/family",
+      "permanent": true
+    },
+    {
+      "source": "/goals",
+      "destination": "https://3bot.dev/objectives",
+      "permanent": true
+    },
+    {
+      "source": "/goals/",
+      "destination": "https://3bot.dev/objectives",
       "permanent": true
     },
     {
@@ -61,8 +81,28 @@
       "permanent": true
     },
     {
+      "source": "/apps/family",
+      "destination": "https://3bot.dev/family",
+      "permanent": true
+    },
+    {
+      "source": "/apps/family/",
+      "destination": "https://3bot.dev/family",
+      "permanent": true
+    },
+    {
       "source": "/apps/family/:path*",
       "destination": "https://3bot.dev/family",
+      "permanent": true
+    },
+    {
+      "source": "/apps/goals",
+      "destination": "https://3bot.dev/objectives",
+      "permanent": true
+    },
+    {
+      "source": "/apps/goals/",
+      "destination": "https://3bot.dev/objectives",
       "permanent": true
     },
     {
