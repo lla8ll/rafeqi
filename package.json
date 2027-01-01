@@ -40,8 +40,14 @@
     "node": ">=22.12"
   },
   "overrides": {
+    "glob@15.0.20": {
+      "minimatch": "11.0.31"
+    },
+    "minimatch@11.0.31": {
+      "@isaacs/nonrecursive-glob-match": "1.1.15"
+    },
     "workbox-build": {
-      "glob": "14.0.6"
+      "glob": "15.0.20"
     }
   }
 }
