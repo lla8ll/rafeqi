@@ -9,6 +9,7 @@ import { syncNow, useSyncStatus, startAutoSync, stopAutoSync, syncOwner } from '
 import { duringRestore } from '../../core/restoreGate.js'
 import { useStore } from '../../core/storage.js'
 import { arError } from './authErrors.js'
+import { assertNewPasswordAllowed } from './passwordScreening.js'
 import { saveProfileName } from './profileName.js'
 import { AccountDeletionError, deleteOwnCloudAccount } from './deleteOwnAccount.js'
 
@@ -51,7 +52,7 @@ function AuthForms() {
       nav('/', { replace: true })
     })
     else if (tab === 'up') run(async () => {
-      if (password.length < 8) throw { code: 'weak_password' }
+      await assertNewPasswordAllowed(password)
       const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: redirect('/account'), data: { display_name: name.trim() || undefined } } })
       if (error) throw error
       if (data.session) nav('/', { replace: true })
@@ -90,6 +91,7 @@ function AuthForms() {
               <Input type="password" dir="ltr" required minLength={tab === 'up' ? 8 : undefined} autoComplete={tab === 'up' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} className="text-left" />
             </Field>
           )}
+          {tab === 'up' && <p className="text-xs text-ink/70 mb-3">عند إنشاء الحساب نتحقق من تسرب كلمة المرور عبر خدمة Have I Been Pwned بإرسال أول خمسة رموز فقط من بصمتها، وليس الكلمة أو البصمة الكاملة. إذا تعذر الفحص جرّب لاحقًا أو استخدم الرابط السحري.</p>}
           {tab === 'magic' && <p className="text-xs text-ink/55 mb-3">بنرسل لك رابط تدخل فيه بدون كلمة مرور. لو ما عندك حساب بننشئ لك واحد.</p>}
           <Button type="submit" className="w-full" disabled={busy || !email.trim() || ((tab === 'in' || tab === 'up') && !password)}>
             {busy ? <RefreshCw size={17} className="animate-spin" /> : tab === 'magic' || tab === 'reset' ? <Mail size={17} /> : <LogIn size={17} />}{cta}
@@ -117,7 +119,7 @@ function UpdatePassword({ onDone }) {
   const save = async (e) => {
     e.preventDefault(); setBusy(true); setMsg(null)
     try {
-      if (pw.length < 8) throw { code: 'weak_password' }
+      await assertNewPasswordAllowed(pw)
       const { error } = await supabase.auth.updateUser({ password: pw })
       if (error) throw error
       setMsg({ kind: 'ok', text: 'تم تغيير كلمة المرور ✓' }); setPw(''); onDone?.()
@@ -127,6 +129,7 @@ function UpdatePassword({ onDone }) {
     <form onSubmit={save}>
       {msg && <Msg kind={msg.kind}>{msg.text}</Msg>}
       <Field label="كلمة المرور الجديدة" hint="٨ أحرف أو أكثر"><Input type="password" dir="ltr" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} className="text-left" /></Field>
+      <p className="text-xs text-ink/70 mb-3">نتحقق من التسرب عند الحفظ بإرسال أول خمسة رموز من البصمة فقط إلى Have I Been Pwned. إذا تعذر الفحص لا نحفظ كلمة المرور الجديدة.</p>
       <Button type="submit" variant="soft" className="w-full" disabled={busy || !pw}><KeyRound size={17} />حفظ كلمة المرور</Button>
     </form>
   )
