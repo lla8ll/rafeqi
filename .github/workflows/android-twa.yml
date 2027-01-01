@@ -7,21 +7,13 @@ on:
         description: 'Publish a GitHub release (signed APK/AAB + SHA256SUMS) from main'
         type: boolean
         default: false
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/android-twa.yml'
-      - 'twa-manifest.json'
-      - 'scripts/verify-android-artifacts.mjs'
-      - 'public/.well-known/assetlinks.json'
-      - 'public/icons/icon-512.png'
-      - 'public/icons/icon-maskable-512.png'
 
 permissions:
   contents: read
 
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_release == true
     runs-on: ubuntu-latest
     # contents: write is only for the Publish GitHub release step below.
     permissions:
@@ -90,6 +82,7 @@ jobs:
           export BUBBLEWRAP_KEY_PASSWORD="${BUBBLEWRAP_KEY_PASSWORD:-$KEY_PASSWORD}"
           cp twa-manifest.json "$RUNNER_TEMP/twa-source-manifest.json"
           bubblewrap update --skipVersionUpgrade
+          node scripts/pin-android-guava.mjs
           bubblewrap doctor
           bubblewrap build --skipPwaValidation
       - name: Verify Android artifact identity
